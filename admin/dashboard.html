@@ -17,6 +17,10 @@
             color: #1f2937;
         }
 
+        body.auth-pending {
+            display: none;
+        }
+
         header {
             display: flex;
             justify-content: space-between;
@@ -94,7 +98,7 @@
     </style>
 </head>
 
-<body>
+<body class="auth-pending">
     <header>
         <strong>SI DINO · Pengelola</strong>
         <button id="logout">Keluar</button>
@@ -207,6 +211,9 @@
 
                 content.hidden = false;
                 status.textContent = "";
+
+                // Tampilkan halaman hanya setelah autentikasi berhasil
+                document.body.classList.remove("auth-pending");
 
             } catch (error) {
                 console.error("Dashboard:", error);
