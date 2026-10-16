@@ -1,12 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dashboard Pengelola — SI DINO</title>
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
@@ -44,14 +46,18 @@
             box-shadow: 0 3px 14px #0000000a;
         }
 
-        .card h2 { margin-top: 0; font-size: 19px; }
+        .card h2 {
+            margin-top: 0;
+            font-size: 19px;
+        }
 
         .card p {
             color: #64748b;
             line-height: 1.5;
         }
 
-        button, .card a {
+        button,
+        .card a {
             display: inline-block;
             padding: 10px 14px;
             border: 0;
@@ -65,7 +71,8 @@
             color: #14532d;
         }
 
-        .card a, .card button {
+        .card a,
+        .card button {
             background: #14532d;
             color: white;
         }
@@ -76,11 +83,17 @@
         }
 
         @media (max-width: 500px) {
-            header { padding: 16px; }
-            main { padding: 16px; }
+            header {
+                padding: 16px;
+            }
+
+            main {
+                padding: 16px;
+            }
         }
     </style>
 </head>
+
 <body>
     <header>
         <strong>SI DINO · Pengelola</strong>
@@ -154,12 +167,20 @@
                     return;
                 }
 
+                const { data: { user }, error } = await supabase.auth.getUser();
+
+                console.log("User:", user);
+                console.log("Auth error:", error);
+
                 const { data: profile, error: profileError } =
                     await supabase
                         .from("profiles")
                         .select("role, full_name")
                         .eq("id", user.id)
                         .maybeSingle();
+
+                console.log("Profile:", profile);
+                console.log("Profile error:", profileError);
 
                 if (profileError) throw profileError;
 
@@ -218,4 +239,5 @@
         initialize();
     </script>
 </body>
+
 </html>
