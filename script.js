@@ -18,35 +18,16 @@ async function loadComponent(elementId, filePath) {
 }
 
 async function initializePage() {
-    const isYearPage = /\/inovasi\/\d{4}\.html$/.test(
-        window.location.pathname
-    );
+    const path = window.location.pathname;
 
-    const basePath = isYearPage ? '../' : '';
+    const isYearPage = /^\/inovasi\/\d{4}(?:\.html)?\/?$/.test(path);
+
+    const basePath = isYearPage ? '/' : '/';
 
     await Promise.all([
-        loadComponent('header', `${basePath}components/header.html`),
-        loadComponent('footer', `${basePath}components/footer.html`)
+        loadComponent('header', '/components/header.html'),
+        loadComponent('footer', '/components/footer.html')
     ]);
-
-    // Sesuaikan tautan header pada halaman tahunan.
-    if (isYearPage) {
-        document.querySelectorAll('#header a[href]').forEach((link) => {
-            const href = link.getAttribute('href');
-
-            if (
-                href &&
-                !href.startsWith('http://') &&
-                !href.startsWith('https://') &&
-                !href.startsWith('#') &&
-                !href.startsWith('mailto:') &&
-                !href.startsWith('tel:')
-            ) {
-                link.setAttribute('href', `../${href}`);
-            }
-        });
-    }
-
 
     // Dropdown Inovasi untuk tampilan mobile dan tablet.
     document.querySelectorAll('.inovasi-toggle').forEach((toggle) => {
