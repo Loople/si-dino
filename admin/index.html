@@ -1,14 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login Pengelola — SI DINO</title>
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -30,15 +28,8 @@
             box-shadow: 0 8px 30px #00000012;
         }
 
-        h1 {
-            margin-top: 0;
-            font-size: 25px;
-        }
-
-        p {
-            color: #64748b;
-            line-height: 1.5;
-        }
+        h1 { margin-top: 0; font-size: 25px; }
+        p { color: #64748b; line-height: 1.5; }
 
         label {
             display: block;
@@ -66,36 +57,36 @@
             cursor: pointer;
         }
 
-        button:disabled {
-            opacity: .6;
-            cursor: wait;
-        }
+        button:disabled { opacity: .6; cursor: wait; }
 
         #message {
             margin-top: 15px;
             font-size: 14px;
+            line-height: 1.5;
             overflow-wrap: anywhere;
         }
     </style>
 </head>
-
 <body>
     <main class="login-card">
         <h1>SI DINO</h1>
         <p>Masuk ke panel pengelolaan konten.</p>
 
-        <form id="login-form">
+        <form id="login-form" hidden>
             <label for="email">Email</label>
-            <input id="email" type="email" autocomplete="username" required>
+            <input id="email" type="email"
+                autocomplete="username" required>
 
             <label for="password">Kata sandi</label>
-            <input id="password" type="password" autocomplete="current-password" required>
+            <input id="password" type="password"
+                autocomplete="current-password" required>
 
-            <button id="login-button" type="submit">
-                Masuk
-            </button>
-            <div id="message" role="status" aria-live="polite"></div>
+            <button id="login-button" type="submit">Masuk</button>
         </form>
+
+        <div id="message" role="status" aria-live="polite">
+            Memeriksa sesi akun...
+        </div>
     </main>
 
     <script type="module">
@@ -105,43 +96,74 @@
         const button = document.querySelector("#login-button");
         const message = document.querySelector("#message");
 
-        async function checkRole() {
+        let checking = false;
+
+        function showLogin(text = "Silakan masuk menggunakan akun pengelola.") {
+            form.hidden = false;
+            message.textContent = text;
+        }
+
+        async function validateProfile() {
             const { data: { user }, error: authError } =
                 await supabase.auth.getUser();
 
-            if (authError || !user) return false;
+            if (authError) throw authError;
+            if (!user) return false;
 
             const { data: profile, error } = await supabase
                 .from("profiles")
-                .select("role, full_name")
+                .select("role")
                 .eq("id", user.id)
                 .maybeSingle();
 
-            if (error) {
-                message.textContent =
-                    "Gagal memeriksa peran akun. Periksa kebijakan database.";
-                return false;
-            }
+            if (error) throw error;
 
-            if (!profile ||
-                !["owner", "admin"].includes(profile.role)) {
+            if (!profile || !["owner", "admin"].includes(profile.role)) {
                 await supabase.auth.signOut();
-                message.textContent =
-                    "Akun ini tidak memiliki akses pengelola.";
-                return false;
+                throw new Error("Akun ini tidak memiliki akses pengelola.");
             }
-
-            // Dashboard pengelola akan dibuat pada tahap berikutnya.
-            message.textContent =
-                `Login berhasil. Peran: ${profile.role}.`;
 
             return true;
         }
 
-        form.addEventListener("submit", async (event) => {
+        async function redirectIfAuthenticated() {
+            if (checking) return;
+            checking = true;
+
+            try {
+                const { data: { session }, error } =
+                    await supabase.auth.getSession();
+
+                if (error) throw error;
+
+                if (!session) {
+                    showLogin();
+                    return;
+                }
+
+                message.textContent = "Memverifikasi akun pengelola...";
+
+                const allowed = await validateProfile();
+
+                if (allowed) {
+                    window.location.replace("/admin/dashboard.html");
+                } else {
+                    showLogin();
+                }
+            } catch (error) {
+                console.error("Pemeriksaan login:", error);
+                showLogin(error.message ||
+                    "Sesi belum dapat diverifikasi. Silakan coba lagi.");
+            } finally {
+                checking = false;
+            }
+        }
+
+        form.addEventListener("submit", async event => {
             event.preventDefault();
+
             button.disabled = true;
-            message.textContent = "Memeriksa akun...";
+            message.textContent = "Memverifikasi akun...";
 
             try {
                 const { error } = await supabase.auth.signInWithPassword({
@@ -150,28 +172,26 @@
                 });
 
                 if (error) {
-                    message.textContent =
-                        "Login gagal. Periksa email dan kata sandi.";
+                    showLogin("Login gagal. Periksa email dan kata sandi.");
                     return;
                 }
 
-                const allowed = await checkRole();
+                const allowed = await validateProfile();
 
                 if (allowed) {
-                    window.location.href = "/admin/dashboard.html";
+                    message.textContent = "Login berhasil. Membuka dashboard...";
+                    window.location.replace("/admin/dashboard.html");
                 }
             } catch (error) {
-                message.textContent =
-                    "Terjadi kesalahan koneksi. Coba lagi.";
-                console.error(error);
+                console.error("Login:", error);
+                showLogin(error.message ||
+                    "Terjadi kesalahan. Silakan coba kembali.");
             } finally {
                 button.disabled = false;
             }
         });
 
-        // Periksa sesi yang sudah tersimpan.
-        checkRole();
+        redirectIfAuthenticated();
     </script>
 </body>
-
 </html>

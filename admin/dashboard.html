@@ -1,14 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dashboard Pengelola — SI DINO</title>
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -46,21 +44,20 @@
             box-shadow: 0 3px 14px #0000000a;
         }
 
-        .card h2 {
-            margin-top: 0;
-            font-size: 19px;
-        }
+        .card h2 { margin-top: 0; font-size: 19px; }
 
         .card p {
             color: #64748b;
             line-height: 1.5;
         }
 
-        button {
+        button, .card a {
+            display: inline-block;
             padding: 10px 14px;
             border: 0;
             border-radius: 7px;
             cursor: pointer;
+            text-decoration: none;
         }
 
         #logout {
@@ -68,27 +65,22 @@
             color: #14532d;
         }
 
-        @media (max-width: 500px) {
-            header {
-                padding: 16px;
-            }
-
-            main {
-                padding: 16px;
-            }
-        }
-
-        .card a {
-            display: inline-block;
-            padding: 10px 14px;
-            border-radius: 7px;
+        .card a, .card button {
             background: #14532d;
             color: white;
-            text-decoration: none;
+        }
+
+        #status {
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 500px) {
+            header { padding: 16px; }
+            main { padding: 16px; }
         }
     </style>
 </head>
-
 <body>
     <header>
         <strong>SI DINO · Pengelola</strong>
@@ -98,8 +90,9 @@
     <main>
         <h1>Dashboard</h1>
         <p id="welcome">Memeriksa sesi akun...</p>
+        <p id="status" role="status" aria-live="polite"></p>
 
-        <section class="grid">
+        <section class="grid" id="dashboard-content" hidden>
             <article class="card">
                 <h2>Inovasi</h2>
                 <p>Kelola konten inovasi tahun 2020–2026.</p>
@@ -109,13 +102,13 @@
             <article class="card">
                 <h2>Galeri kegiatan</h2>
                 <p>Kelola postingan foto dan video kegiatan.</p>
-                <a href="galeri.html">Kelola Galeri</a>
+                <a href="/admin/galeri.html">Kelola galeri</a>
             </article>
 
             <article class="card">
                 <h2>Statistik</h2>
                 <p>Kelola dataset dan data grafik.</p>
-                <button data-section="statistics_datasets">
+                <button type="button" data-section="statistik">
                     Kelola statistik
                 </button>
             </article>
@@ -123,11 +116,11 @@
             <article class="card" id="users-card" hidden>
                 <h2>Pengelolaan akun</h2>
                 <p>Khusus Owner: kelola akun Admin.</p>
-                <button data-section="users">Kelola akun</button>
+                <button type="button" data-section="users">
+                    Kelola akun
+                </button>
             </article>
         </section>
-
-        <p id="status" role="status"></p>
     </main>
 
     <script type="module">
@@ -135,53 +128,94 @@
 
         const welcome = document.querySelector("#welcome");
         const status = document.querySelector("#status");
+        const content = document.querySelector("#dashboard-content");
+
+        let loggingOut = false;
 
         async function initialize() {
-            const { data: { user }, error } =
-                await supabase.auth.getUser();
+            try {
+                const { data: { session }, error: sessionError } =
+                    await supabase.auth.getSession();
 
-            if (error || !user) {
-                location.replace("/admin/");
-                return;
+                if (sessionError) throw sessionError;
+
+                if (!session) {
+                    window.location.replace("/admin/");
+                    return;
+                }
+
+                const { data: { user }, error: userError } =
+                    await supabase.auth.getUser();
+
+                if (userError) throw userError;
+
+                if (!user) {
+                    window.location.replace("/admin/");
+                    return;
+                }
+
+                const { data: profile, error: profileError } =
+                    await supabase
+                        .from("profiles")
+                        .select("role, full_name")
+                        .eq("id", user.id)
+                        .maybeSingle();
+
+                if (profileError) throw profileError;
+
+                if (!profile ||
+                    !["owner", "admin"].includes(profile.role)) {
+                    await supabase.auth.signOut();
+                    window.location.replace("/admin/");
+                    return;
+                }
+
+                welcome.textContent =
+                    `Selamat datang, ${profile.full_name || user.email}. Peran: ${profile.role}.`;
+
+                document.querySelector("#users-card").hidden =
+                    profile.role !== "owner";
+
+                content.hidden = false;
+                status.textContent = "";
+            } catch (error) {
+                console.error("Dashboard:", error);
+                welcome.textContent = "Dashboard belum dapat dimuat.";
+                status.textContent =
+                    "Gagal memverifikasi sesi atau profil. Periksa koneksi dan kebijakan database, lalu muat ulang halaman.";
             }
-
-            const { data: profile, error: profileError } =
-                await supabase
-                    .from("profiles")
-                    .select("role, full_name")
-                    .eq("id", user.id)
-                    .maybeSingle();
-
-            if (profileError || !profile ||
-                !["owner", "admin"].includes(profile.role)) {
-                await supabase.auth.signOut();
-                location.replace("/admin/");
-                return;
-            }
-
-            welcome.textContent =
-                `Selamat datang, ${profile.full_name || user.email}. Peran: ${profile.role}.`;
-
-            document.querySelector("#users-card").hidden =
-                profile.role !== "owner";
         }
 
-        document.querySelector("#logout").addEventListener(
-            "click", async () => {
-                await supabase.auth.signOut();
-                location.replace("/admin/");
+        document.querySelector("#logout").addEventListener("click", async () => {
+            if (loggingOut) return;
+            loggingOut = true;
+
+            const button = document.querySelector("#logout");
+            button.disabled = true;
+            button.textContent = "Keluar...";
+
+            try {
+                const { error } = await supabase.auth.signOut();
+                if (error) throw error;
+
+                window.location.replace("/admin/");
+            } catch (error) {
+                console.error("Logout:", error);
+                status.textContent = "Gagal keluar: " + error.message;
+                button.disabled = false;
+                button.textContent = "Keluar";
+                loggingOut = false;
             }
-        );
+        });
 
         document.querySelectorAll("[data-section]").forEach(button => {
             button.addEventListener("click", () => {
                 status.textContent =
-                    `Modul ${button.dataset.section} akan dibuat pada tahap berikutnya.`;
+                    `Modul ${button.dataset.section} belum tersedia.`;
             });
         });
 
         initialize();
     </script>
 </body>
-
 </html>
