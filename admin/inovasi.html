@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kelola Inovasi — SI DINO</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6f9;
+      color: #1f2937;
+    }
+
+    header {
+      padding: 18px 24px;
+      background: #14532d;
+      color: white;
+    }
+
+    header a { color: white; }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 24px;
+    }
+
+    .panel {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 14px #0000000a;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 7px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font: inherit;
+    }
+
+    textarea { min-height: 110px; resize: vertical; }
+
+    .full { grid-column: 1 / -1; }
+
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      margin: 3px;
+    }
+
+    .primary { background: #14532d; color: white; }
+    .secondary { background: #e2e8f0; color: #1f2937; }
+    .danger { background: #fee2e2; color: #991b1b; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    th { background: #f8fafc; }
+
+    .muted { color: #64748b; }
+    #message { white-space: pre-wrap; margin: 12px 0; }
+
+    @media (max-width: 650px) {
+      main { padding: 14px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/admin/dashboard.html">← Kembali ke Dashboard</a>
+    <h1>Pengelolaan Inovasi</h1>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2 id="form-title">Tambah Inovasi</h2>
+
+      <form id="innovation-form">
+        <input type="hidden" id="record-id">
+
+        <div class="form-grid">
+          <div>
+            <label for="title">Judul inovasi *</label>
+            <input id="title" maxlength="200" required>
+          </div>
+
+          <div>
+            <label for="year">Tahun *</label>
+            <select id="year" required>
+              <option value="2020">2020</option>
+              <option value="2021">2021</option>
+              <option value="2022">2022</option>
+              <option value="2023">2023</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+            </select>
+          </div>
+
+          <div class="full">
+            <label for="summary">Ringkasan</label>
+            <textarea id="summary" maxlength="3000"></textarea>
+          </div>
+
+          <div class="full">
+            <label for="body">Isi lengkap</label>
+            <textarea id="body" style="min-height:180px"></textarea>
+          </div>
+
+          <div class="full">
+            <label for="cover">URL gambar sampul (opsional)</label>
+            <input id="cover" type="url" placeholder="https://...">
+          </div>
+
+          <div>
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="draft">Draft</option>
+              <option value="published">Terbitkan</option>
+            </select>
+          </div>
+        </div>
+
+        <p>
+          <button class="primary" id="save-button" type="submit">
+            Simpan Inovasi
+          </button>
+          <button class="secondary" id="cancel-button" type="button">
+            Batal Edit
+          </button>
+        </p>
+      </form>
+
+      <p id="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Daftar Inovasi</h2>
+      <p class="muted">Daftar ini mencakup draft dan konten terbit.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Judul</th>
+              <th>Tahun</th>
+              <th>Status</th>
+              <th>Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="innovation-list">
+            <tr><td colspan="4">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { supabase } from "../js/supabase.js";
+
+    const form = document.querySelector("#innovation-form");
+    const list = document.querySelector("#innovation-list");
+    const message = document.querySelector("#message");
+    const saveButton = document.querySelector("#save-button");
+
+    let currentUser = null;
+
+    const field = id => document.getElementById(id);
+
+    function showMessage(text) {
+      message.textContent = text;
+    }
+
+    function resetForm() {
+      form.reset();
+      field("record-id").value = "";
+      field("year").value = "2026";
+      field("status").value = "draft";
+      field("form-title").textContent = "Tambah Inovasi";
+      saveButton.textContent = "Simpan Inovasi";
+    }
+
+    async function initialize() {
+      const { data: { user }, error: authError } =
+        await supabase.auth.getUser();
+
+      if (authError || !user) {
+        location.replace("/admin/");
+        return;
+      }
+
+      const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (error || !profile ||
+          !["owner", "admin"].includes(profile.role)) {
+        await supabase.auth.signOut();
+        location.replace("/admin/");
+        return;
+      }
+
+      currentUser = user;
+      await loadInnovations();
+    }
+
+    async function loadInnovations() {
+      list.replaceChildren();
+
+      const { data, error } = await supabase
+        .from("innovations")
+        .select("id, title, year, status, summary, body, cover_url, slug")
+        .order("year", { ascending: false })
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 4;
+        cell.textContent = "Gagal memuat data: " + error.message;
+        row.append(cell);
+        list.append(row);
+        return;
+      }
+
+      if (!data.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 4;
+        cell.textContent = "Belum ada inovasi. Tambahkan melalui formulir.";
+        row.append(cell);
+        list.append(row);
+        return;
+      }
+
+      for (const item of data) {
+        const row = document.createElement("tr");
+
+        const titleCell = document.createElement("td");
+        titleCell.textContent = item.title;
+
+        const yearCell = document.createElement("td");
+        yearCell.textContent = String(item.year);
+
+        const statusCell = document.createElement("td");
+        statusCell.textContent =
+          item.status === "published" ? "Terbit" : "Draft";
+
+        const actionCell = document.createElement("td");
+
+        const editButton = document.createElement("button");
+        editButton.className = "secondary";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => editInnovation(item));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "danger";
+        deleteButton.textContent = "Hapus";
+        deleteButton.addEventListener("click", () =>
+          deleteInnovation(item.id, item.title)
+        );
+
+        actionCell.append(editButton, deleteButton);
+        row.append(titleCell, yearCell, statusCell, actionCell);
+        list.append(row);
+      }
+    }
+
+    function editInnovation(item) {
+      field("record-id").value = item.id;
+      field("title").value = item.title || "";
+      field("year").value = String(item.year);
+      field("summary").value = item.summary || "";
+      field("body").value = item.body || "";
+      field("cover").value = item.cover_url || "";
+      field("status").value = item.status;
+
+      field("form-title").textContent = "Edit Inovasi";
+      saveButton.textContent = "Simpan Perubahan";
+      showMessage("Mode edit: " + item.title);
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      saveButton.disabled = true;
+      showMessage("Menyimpan...");
+
+      try {
+        const id = field("record-id").value;
+
+        const payload = {
+          title: field("title").value.trim(),
+          year: Number(field("year").value),
+          summary: field("summary").value.trim(),
+          body: field("body").value.trim(),
+          cover_url: field("cover").value.trim() || null,
+          status: field("status").value,
+          updated_at: new Date().toISOString()
+        };
+
+        if (!payload.title) {
+          showMessage("Judul wajib diisi.");
+          return;
+        }
+
+        let result;
+
+        if (id) {
+          result = await supabase
+            .from("innovations")
+            .update(payload)
+            .eq("id", id)
+            .select("id")
+            .maybeSingle();
+        } else {
+          result = await supabase
+            .from("innovations")
+            .insert({
+              ...payload,
+              author_id: currentUser.id
+            })
+            .select("id")
+            .single();
+        }
+
+        if (result.error) {
+          showMessage("Gagal menyimpan: " + result.error.message);
+          return;
+        }
+
+        if (!result.data) {
+          showMessage(
+            "Tidak ada perubahan tersimpan. Periksa hak akses database."
+          );
+          return;
+        }
+
+        showMessage("Inovasi berhasil disimpan.");
+        resetForm();
+        await loadInnovations();
+      } catch (error) {
+        showMessage("Terjadi kesalahan saat menyimpan.");
+        console.error(error);
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+
+    async function deleteInnovation(id, title) {
+      if (!confirm(`Yakin ingin menghapus inovasi "${title}"?`)) return;
+
+      const { data, error } = await supabase
+        .from("innovations")
+        .delete()
+        .eq("id", id)
+        .select("id");
+
+      if (error) {
+        showMessage("Gagal menghapus: " + error.message);
+        return;
+      }
+
+      if (!data?.length) {
+        showMessage("Data tidak terhapus. Periksa hak akses database.");
+        return;
+      }
+
+      showMessage("Inovasi berhasil dihapus.");
+      await loadInnovations();
+    }
+
+    field("cancel-button").addEventListener("click", () => {
+      resetForm();
+      showMessage("");
+    });
+
+    initialize();
+  </script>
+</body>
+</html>

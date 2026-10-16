@@ -50,66 +50,28 @@
 
 
     <!-- kumpulan foto -->
-    <section class="galeri-section">
-        <div class="container">
 
-            <div class="text-center mb-5">
-                <h2 class="galeri-heading">Galeri Kegiatan</h2>
-                <p class="galeri-subtitle">
-                    Dokumentasi kegiatan dan inovasi daerah
-                    Kabupateun Ogan Komering Ulu.
-                </p>
-            </div>
+    <div id="galeriMessage" class="text-center py-4" role="status">
+        Memuat dokumentasi kegiatan...
+    </div>
 
-            <div class="galeri-slider" id="galeriSlider">
+    <div class="galeri-slider" id="galeriSlider" hidden>
+        <div class="galeri-track" id="galeriTrack"></div>
 
-                <div class="galeri-track" id="galeriTrack">
+        <button class="galeri-nav galeri-prev" id="galeriPrev" type="button" aria-label="Dokumentasi sebelumnya">
+            <i class="bi bi-chevron-left"></i>
+        </button>
 
-                    <div class="galeri-slide" data-img-url="public/images/gallery1.jpg"
-                        data-caption="Dokumentasi Kegiatan 1">
-                    </div>
+        <button class="galeri-nav galeri-next" id="galeriNext" type="button" aria-label="Dokumentasi berikutnya">
+            <i class="bi bi-chevron-right"></i>
+        </button>
 
-                    <div class="galeri-slide" data-img-url="public/images/gallery2.jpg"
-                        data-caption="Dokumentasi Kegiatan 2">
-                    </div>
+        <div class="galeri-caption" id="galeriCaption"></div>
+        <div class="galeri-dots" id="galeriDots" aria-label="Pilih dokumentasi"></div>
+    </div>
 
-                    <div class="galeri-slide" data-img-url="public/images/gallery3.jpg"
-                        data-caption="Dokumentasi Kegiatan 3">
-                    </div>
+    <div id="galeriDetails" class="row g-4 mt-4"></div>
 
-                    <div class="galeri-slide" data-img-url="public/images/gallery4.jpg"
-                        data-caption="Dokumentasi Kegiatan 4">
-                    </div>
-
-                    <div class="galeri-slide" data-img-url="public/images/gallery5.jpg"
-                        data-caption="Dokumentasi Kegiatan 5">
-                    </div>
-
-                    <div class="galeri-slide" data-img-url="public/images/gallery6.jpg"
-                        data-caption="Dokumentasi Kegiatan 6">
-                    </div>
-
-                </div>
-
-                <button class="galeri-nav galeri-prev" id="galeriPrev" type="button" aria-label="Gambar sebelumnya">
-                    <i class="bi bi-chevron-left"></i>
-                </button>
-
-                <button class="galeri-nav galeri-next" id="galeriNext" type="button" aria-label="Gambar berikutnya">
-                    <i class="bi bi-chevron-right"></i>
-                </button>
-
-                <div class="galeri-caption" id="galeriCaption">
-                    Dokumentasi Kegiatan 1
-                </div>
-
-                <div class="galeri-dots" id="galeriDots" aria-label="Pilih gambar">
-                </div>
-
-            </div>
-
-        </div>
-    </section>
 
 
     <!-- footer -->
@@ -121,6 +83,8 @@
     <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
 
     <script src="script.js"></script>
+
+    <script src="galeri-public.js"></script>
 
 </body>
 

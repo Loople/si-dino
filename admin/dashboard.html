@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard Pengelola — SI DINO</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6f9;
+            color: #1f2937;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 24px;
+            background: #14532d;
+            color: white;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px #0000000a;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 19px;
+        }
+
+        .card p {
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        button {
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        #logout {
+            background: white;
+            color: #14532d;
+        }
+
+        @media (max-width: 500px) {
+            header {
+                padding: 16px;
+            }
+
+            main {
+                padding: 16px;
+            }
+        }
+
+        .card a {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 7px;
+            background: #14532d;
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <strong>SI DINO · Pengelola</strong>
+        <button id="logout">Keluar</button>
+    </header>
+
+    <main>
+        <h1>Dashboard</h1>
+        <p id="welcome">Memeriksa sesi akun...</p>
+
+        <section class="grid">
+            <article class="card">
+                <h2>Inovasi</h2>
+                <p>Kelola konten inovasi tahun 2020–2026.</p>
+                <a href="/admin/inovasi.html">Kelola inovasi</a>
+            </article>
+
+            <article class="card">
+                <h2>Galeri kegiatan</h2>
+                <p>Kelola postingan foto dan video kegiatan.</p>
+                <a href="galeri.html">Kelola Galeri</a>
+            </article>
+
+            <article class="card">
+                <h2>Statistik</h2>
+                <p>Kelola dataset dan data grafik.</p>
+                <button data-section="statistics_datasets">
+                    Kelola statistik
+                </button>
+            </article>
+
+            <article class="card" id="users-card" hidden>
+                <h2>Pengelolaan akun</h2>
+                <p>Khusus Owner: kelola akun Admin.</p>
+                <button data-section="users">Kelola akun</button>
+            </article>
+        </section>
+
+        <p id="status" role="status"></p>
+    </main>
+
+    <script type="module">
+        import { supabase } from "../js/supabase.js";
+
+        const welcome = document.querySelector("#welcome");
+        const status = document.querySelector("#status");
+
+        async function initialize() {
+            const { data: { user }, error } =
+                await supabase.auth.getUser();
+
+            if (error || !user) {
+                location.replace("/admin/");
+                return;
+            }
+
+            const { data: profile, error: profileError } =
+                await supabase
+                    .from("profiles")
+                    .select("role, full_name")
+                    .eq("id", user.id)
+                    .maybeSingle();
+
+            if (profileError || !profile ||
+                !["owner", "admin"].includes(profile.role)) {
+                await supabase.auth.signOut();
+                location.replace("/admin/");
+                return;
+            }
+
+            welcome.textContent =
+                `Selamat datang, ${profile.full_name || user.email}. Peran: ${profile.role}.`;
+
+            document.querySelector("#users-card").hidden =
+                profile.role !== "owner";
+        }
+
+        document.querySelector("#logout").addEventListener(
+            "click", async () => {
+                await supabase.auth.signOut();
+                location.replace("/admin/");
+            }
+        );
+
+        document.querySelectorAll("[data-section]").forEach(button => {
+            button.addEventListener("click", () => {
+                status.textContent =
+                    `Modul ${button.dataset.section} akan dibuat pada tahap berikutnya.`;
+            });
+        });
+
+        initialize();
+    </script>
+</body>
+
+</html>
