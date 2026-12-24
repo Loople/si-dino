@@ -19,6 +19,95 @@
     <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Seluruh gaya dibatasi pada halaman Galeri agar tidak mengubah halaman lain. */
+        .galeri-page-section {
+            padding: 76px 0 90px;
+            background: #f8faff;
+        }
+
+        .galeri-intro { max-width: 760px; margin: 0 auto 42px; }
+        .galeri-eyebrow {
+            display: inline-block; margin-bottom: 12px; color: #0d6efd;
+            font-size: .76rem; font-weight: 800; letter-spacing: 2px;
+        }
+        .galeri-section-title {
+            margin-bottom: 12px; color: #071c3a;
+            font-size: clamp(1.8rem, 4vw, 2.55rem); font-weight: 800;
+        }
+        .galeri-section-description { margin: 0; color: #64748b; line-height: 1.8; }
+        .galeri-message {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            min-height: 150px; padding: 28px; color: #64748b; text-align: center;
+        }
+        .galeri-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+        .galeri-card {
+            min-width: 0; overflow: hidden; background: #fff;
+            border: 1px solid #e6ecf5; border-radius: 18px;
+            box-shadow: 0 6px 24px rgba(7, 28, 58, .06);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        .galeri-card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(7, 28, 58, .11); }
+        .galeri-card-media {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: repeat(2, minmax(115px, 1fr)); gap: 4px;
+            height: 310px; overflow: hidden; background: #eaf0f8;
+        }
+        .galeri-media-tile {
+            position: relative; display: block; width: 100%; height: 100%; min-width: 0;
+            padding: 0; overflow: hidden; border: 0; background: #eaf0f8; cursor: pointer;
+        }
+        .galeri-media-count-1 .galeri-media-tile { grid-column: 1 / -1; grid-row: 1 / -1; }
+        .galeri-media-count-2 .galeri-media-tile:first-child { grid-column: 1; grid-row: 1 / -1; }
+        .galeri-media-count-2 .galeri-media-tile:nth-child(2) { grid-column: 2; grid-row: 1 / -1; }
+        .galeri-media-count-3 .galeri-media-tile:first-child { grid-column: 1; grid-row: 1 / -1; }
+        .galeri-media-count-3 .galeri-media-tile:nth-child(2) { grid-column: 2; grid-row: 1; }
+        .galeri-media-count-3 .galeri-media-tile:nth-child(3) { grid-column: 2; grid-row: 2; }
+        .galeri-media-tile img, .galeri-media-tile video {
+            display: block; width: 100%; height: 100%; object-fit: cover;
+            transition: transform .45s ease;
+        }
+        .galeri-media-tile:hover img { transform: scale(1.045); }
+        .galeri-media-tile:nth-child(n+5) { display: none; }
+        .galeri-media-more {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            color: #fff; background: rgba(7, 28, 58, .62); font-size: 1.8rem; font-weight: 800;
+        }
+        .galeri-video-mark {
+            position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 10px; color: #fff; background: rgba(7, 28, 58, .78);
+            border-radius: 30px; font-size: .75rem; font-weight: 700; pointer-events: none;
+        }
+        .galeri-card-body { padding: 23px 24px 25px; }
+        .galeri-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 11px; color: #64748b; font-size: .82rem; }
+        .galeri-card-meta i { color: #0d6efd; }
+        .galeri-card-title { margin-bottom: 9px; color: #071c3a; font-size: 1.2rem; font-weight: 750; line-height: 1.4; }
+        .galeri-card-description { margin-bottom: 16px; color: #64748b; font-size: .94rem; line-height: 1.75; white-space: pre-line; }
+        .galeri-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid #edf1f7; }
+        .galeri-media-count { color: #64748b; font-size: .82rem; }
+        .galeri-open-button { padding: 0; border: 0; color: #0d6efd; background: transparent; font-size: .88rem; font-weight: 700; }
+        .galeri-open-button:hover { color: #084298; }
+        .galeri-empty { grid-column: 1 / -1; padding: 42px 24px; border: 1px dashed #cbd5e1; border-radius: 16px; color: #64748b; text-align: center; background: #fff; }
+        .galeri-preview-modal .modal-content { overflow: hidden; border: 0; border-radius: 16px; }
+        .galeri-preview-modal .modal-body { display: flex; align-items: center; justify-content: center; min-height: 260px; padding: 16px; background: #071c3a; }
+        .galeri-preview-modal .modal-body img, .galeri-preview-modal .modal-body video { display: block; max-width: 100%; max-height: 76vh; object-fit: contain; }
+        @media (max-width: 767.98px) {
+            .galeri-page-section { padding: 52px 0 64px; }
+            .galeri-intro { margin-bottom: 30px; }
+            .galeri-grid { grid-template-columns: 1fr; gap: 22px; }
+            .galeri-card-media { height: clamp(220px, 62vw, 330px); }
+            .galeri-card-body { padding: 20px; }
+        }
+        @media (max-width: 420px) {
+            .galeri-card-media { height: 220px; }
+            .galeri-card-title { font-size: 1.08rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .galeri-card, .galeri-media-tile img { transition: none; }
+        }
+    </style>
+
 </head>
 
 <body>
@@ -50,29 +139,40 @@
 
 
     <!-- kumpulan foto -->
+    <section class="galeri-page-section">
+        <div class="container">
+            <div class="galeri-intro text-center" data-aos="fade-up">
+                <span class="galeri-eyebrow">ARSIP DOKUMENTASI</span>
+                <h2 class="galeri-section-title">Cerita dalam Setiap Kegiatan</h2>
+                <p class="galeri-section-description">
+                    Kumpulan dokumentasi program, kegiatan, dan aktivitas inovasi daerah Kabupaten Ogan Komering Ulu.
+                </p>
+            </div>
 
-    <div id="galeriMessage" class="text-center py-4" role="status">
-        Memuat dokumentasi kegiatan...
+            <div id="galeriMessage" class="galeri-message" role="status" aria-live="polite">
+                <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+                <span>Memuat dokumentasi kegiatan...</span>
+            </div>
+
+            <div id="galeriDetails" class="galeri-grid" aria-live="polite"></div>
+        </div>
+    </section>
+
+    <!-- Pratinjau media -->
+    <div class="modal fade galeri-preview-modal" id="galeriPreviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-lg-down">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="pe-3">
+                        <h5 class="modal-title" id="galeriPreviewTitle">Dokumentasi kegiatan</h5>
+                        <p class="small text-secondary mb-0" id="galeriPreviewCaption"></p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body" id="galeriPreviewBody"></div>
+            </div>
+        </div>
     </div>
-
-    <div class="galeri-slider" id="galeriSlider" hidden>
-        <div class="galeri-track" id="galeriTrack"></div>
-
-        <button class="galeri-nav galeri-prev" id="galeriPrev" type="button" aria-label="Dokumentasi sebelumnya">
-            <i class="bi bi-chevron-left"></i>
-        </button>
-
-        <button class="galeri-nav galeri-next" id="galeriNext" type="button" aria-label="Dokumentasi berikutnya">
-            <i class="bi bi-chevron-right"></i>
-        </button>
-
-        <div class="galeri-caption" id="galeriCaption"></div>
-        <div class="galeri-dots" id="galeriDots" aria-label="Pilih dokumentasi"></div>
-    </div>
-
-    <div id="galeriDetails" class="row g-4 mt-4"></div>
-
-
 
     <!-- footer -->
     <div id="footer"></div>
