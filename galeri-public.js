@@ -24,15 +24,25 @@
         const style = document.createElement("style");
         style.id = "galeri-modern-styles";
         style.textContent = `
-            #galeriDetails { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; margin-top:32px!important; }
+            #galeriDetails { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; margin-top:32px!important; justify-items:stretch; }
+            #galeriDetails:has(> .gallery-event:only-child) { grid-template-columns:minmax(0, min(760px, 100%)); justify-content:center; }
             .gallery-event { min-width:0; overflow:hidden; border:1px solid #e8edf4; border-radius:22px; background:#fff; box-shadow:0 8px 28px rgba(25,45,80,.07); transition:transform .25s ease,box-shadow .25s ease; }
             .gallery-event:hover { transform:translateY(-4px); box-shadow:0 15px 36px rgba(25,45,80,.12); }
             .gallery-collage { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:190px 125px; gap:5px; overflow:hidden; background:#eef2f7; }
-            .gallery-collage.count-1 { grid-template-rows:300px; }
+            .gallery-collage.count-1 { display:block; height:360px; position:relative; }
             .gallery-collage.count-2 { grid-template-rows:250px; }
             .gallery-collage.count-3 { grid-template-rows:210px 125px; }
             .gallery-media { position:relative; min-width:0; min-height:0; overflow:hidden; padding:0; border:0; background:#e9eef5; cursor:pointer; }
             .gallery-media:first-child { grid-row:span 2; }
+            .gallery-collage.count-1 .gallery-media { position:absolute; inset:0; width:100%; height:100%; }
+            .gallery-collage.count-1 .gallery-media:not(.active) { display:none; }
+            .gallery-collage.count-1 .gallery-media img,.gallery-collage.count-1 .gallery-media video { object-fit:contain; background:#101828; }
+            .gallery-carousel-arrow { position:absolute; z-index:4; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:42px; height:42px; border:1px solid rgba(255,255,255,.55); border-radius:50%; color:#fff; background:rgba(15,35,65,.62); font-size:25px; line-height:1; cursor:pointer; transition:background .2s, opacity .2s; }
+            .gallery-carousel-arrow:hover { background:rgba(15,35,65,.9); }
+            .gallery-carousel-arrow.prev { left:14px; }
+            .gallery-carousel-arrow.next { right:14px; }
+            .gallery-carousel-count { position:absolute; z-index:4; right:14px; bottom:13px; padding:5px 10px; border-radius:20px; color:#fff; background:rgba(15,35,65,.68); font-size:12px; }
+            .gallery-media[hidden] { display:none!important; }
             .gallery-collage.count-1 .gallery-media:first-child,.gallery-collage.count-2 .gallery-media:first-child { grid-row:auto; }
             .gallery-collage.count-2 .gallery-media:nth-child(2) { display:block; }
             .gallery-media img,.gallery-media video { display:block; width:100%; height:100%; object-fit:cover; transition:transform .35s ease; }
@@ -53,7 +63,7 @@
             @media(max-width:767px) {
                 #galeriDetails { grid-template-columns:1fr; gap:20px; }
                 .gallery-collage { grid-template-rows:165px 105px; }
-                .gallery-collage.count-1 { grid-template-rows:230px; }
+                .gallery-collage.count-1 { height:260px; }
                 .gallery-collage.count-2 { grid-template-rows:190px; }
                 .gallery-collage.count-3 { grid-template-rows:175px 100px; }
                 .gallery-event-body { padding:19px; }
@@ -110,23 +120,23 @@
         viewer.classList.add("open");
     }
 
+    const carouselTimers = new Map();
+
     function renderPost(post) {
         const media = Array.isArray(post.media) ? post.media.filter(item => item && item.signed_url) : [];
         const date = formatDate(post.activity_date);
-        const collageItems = media.slice(0, 4).map((item, index) => {
+        const collageItems = media.map((item, index) => {
             const isVideo = item.media_type === "video";
             const preview = isVideo
                 ? `<video src="${safeText(item.signed_url)}#t=0.1" muted preload="metadata" playsinline></video>`
                 : `<img src="${safeText(item.signed_url)}" alt="${safeText(item.caption || post.title || "Dokumentasi kegiatan")}" loading="lazy">`;
-            const more = index === 3 && media.length > 4
-                ? `<span class="gallery-more">+${media.length - 4}</span>` : "";
-            return `<button class="gallery-media${isVideo ? " is-video" : ""}" type="button" data-media-index="${index}" aria-label="Lihat ${isVideo ? "video" : "foto"} ${index + 1}">${preview}${more}</button>`;
+            return `<button class="gallery-media${isVideo ? " is-video" : ""}${index === 0 ? " active" : ""}" type="button" data-media-index="${index}" aria-label="Lihat ${isVideo ? "video" : "foto"} ${index + 1}" ${index > 0 ? "hidden" : ""}>${preview}</button>`;
         }).join("");
 
         const card = document.createElement("article");
         card.className = "gallery-event";
         card.innerHTML = `
-            ${media.length ? `<div class="gallery-collage count-${Math.min(media.length, 3)}">${collageItems}</div>` : ""}
+            ${media.length ? `<div class="gallery-collage count-${Math.min(media.length, 3)}" data-carousel-count="${media.length}">${collageItems}${media.length > 1 ? `<button class="gallery-carousel-arrow prev" type="button" aria-label="Foto sebelumnya">‹</button><button class="gallery-carousel-arrow next" type="button" aria-label="Foto berikutnya">›</button><span class="gallery-carousel-count">1 / ${media.length}</span>` : ""}</div>` : ""}
             <div class="gallery-event-body">
                 ${date ? `<p class="gallery-event-date">${safeText(date)}</p>` : ""}
                 <h3 class="gallery-event-title">${safeText(post.title || "Dokumentasi Kegiatan")}</h3>
@@ -134,26 +144,59 @@
                 <div class="gallery-event-meta"><span aria-hidden="true">▧</span>${media.length} media dokumentasi</div>
             </div>`;
 
-        card.querySelectorAll(".gallery-media").forEach(button => {
-            button.addEventListener("click", () => {
-                const item = media[Number(button.dataset.mediaIndex)];
-                if (item) openMedia(item, post.title);
+        let current = 0;
+        const mediaButtons = [...card.querySelectorAll(".gallery-media")];
+        const counter = card.querySelector(".gallery-carousel-count");
+        const show = next => {
+            if (mediaButtons.length < 2) return;
+            current = (next + mediaButtons.length) % mediaButtons.length;
+            mediaButtons.forEach((button, i) => {
+                button.hidden = i !== current;
+                button.classList.toggle("active", i === current);
             });
-        });
+            if (counter) counter.textContent = `${current + 1} / ${mediaButtons.length}`;
+        };
+        mediaButtons.forEach((button, i) => button.addEventListener("click", () => {
+            const item = media[i];
+            if (item) openMedia(item, post.title);
+        }));
+        const prev = card.querySelector(".gallery-carousel-arrow.prev");
+        const next = card.querySelector(".gallery-carousel-arrow.next");
+        if (prev) prev.addEventListener("click", () => show(current - 1));
+        if (next) next.addEventListener("click", () => show(current + 1));
+        if (media.length > 1) {
+            const timer = setInterval(() => {
+                if (!document.hidden && !card.matches(":hover")) show(current + 1);
+            }, 4500);
+            carouselTimers.set(card, timer);
+        }
         return card;
     }
 
-    async function loadGallery() {
-        message.hidden = false;
-        message.textContent = "Memuat dokumentasi kegiatan...";
-        details.replaceChildren();
+    let lastSignature = "";
+    let isLoading = false;
+
+    async function loadGallery({ silent = false } = {}) {
+        if (isLoading) return;
+        isLoading = true;
+        if (!silent) {
+            message.hidden = false;
+            message.textContent = "Memuat dokumentasi kegiatan...";
+        }
         try {
-            const response = await fetch("/api/galeri");
+            const response = await fetch(`/api/galeri?_=${Date.now()}`, { cache: "no-store" });
             if (!response.ok) throw new Error("Server tidak dapat memuat galeri.");
             const data = await response.json();
             const posts = Array.isArray(data.posts) ? data.posts : [];
+            const signature = JSON.stringify(posts);
+            if (signature === lastSignature) return;
+            lastSignature = signature;
 
+            carouselTimers.forEach(timer => clearInterval(timer));
+            carouselTimers.clear();
             if (!posts.length) {
+                details.replaceChildren();
+                message.hidden = false;
                 message.textContent = "Belum ada dokumentasi yang diterbitkan.";
                 return;
             }
@@ -161,14 +204,21 @@
             addStyles();
             const fragment = document.createDocumentFragment();
             posts.forEach(post => fragment.appendChild(renderPost(post)));
-            details.appendChild(fragment);
+            details.replaceChildren(fragment);
             message.hidden = true;
         } catch (error) {
             console.error("Gagal memuat galeri:", error);
-            message.hidden = false;
-            message.textContent = "Dokumentasi belum dapat dimuat. Silakan coba lagi nanti.";
+            if (!silent || !details.children.length) {
+                message.hidden = false;
+                message.textContent = "Dokumentasi belum dapat dimuat. Silakan coba lagi nanti.";
+            }
+        } finally {
+            isLoading = false;
         }
     }
 
     loadGallery();
+    // Periksa publikasi baru secara berkala tanpa meminta pengunjung me-refresh halaman.
+    window.setInterval(() => loadGallery({ silent: true }), 15000);
+
 })();
