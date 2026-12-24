@@ -54,9 +54,9 @@
             .gallery-viewer { position:fixed; z-index:2000; inset:0; display:none; align-items:center; justify-content:center; padding:66px 76px 70px; overflow:hidden; overscroll-behavior:contain; background:rgba(5,13,28,.96); }
             .gallery-viewer.open { display:flex; }
             .gallery-viewer-content { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; width:min(1100px,100%); height:100%; min-width:0; min-height:0; gap:12px; }
-            .gallery-viewer-media { display:flex; align-items:center; justify-content:center; width:100%; height:100%; flex:1 1 0; min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:none; -ms-overflow-style:none; }
+            .gallery-viewer-media { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; width:100%; height:100%; flex:1 1 0; min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:none; -ms-overflow-style:none; }
             .gallery-viewer-media::-webkit-scrollbar { width:0; height:0; }
-            .gallery-viewer-media img { display:block; flex:none; width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain; transform-origin:center center; }
+            .gallery-viewer-media img { display:block; flex:none; width:auto; height:auto; max-width:none; max-height:none; object-fit:contain; }
             .gallery-viewer-media video { display:block; width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain; }
             .gallery-viewer-close { position:fixed; z-index:5; top:16px; right:18px; width:42px; height:42px; border:0; border-radius:50%; color:#fff; background:rgba(255,255,255,.16); font-size:27px; cursor:pointer; }
             .gallery-viewer-caption { flex:none; color:#fff; text-align:center; font-size:14px; padding:0 12px 10px; }
@@ -148,7 +148,7 @@
         if (reset) reset.textContent = `${Math.round(viewerState.zoom * 100)}%`;
         if (!img || !img.naturalWidth || !holder.clientWidth || !holder.clientHeight) return;
 
-        // Fit the complete image inside the available viewer area before applying zoom.
+        // Fit both portrait and landscape images inside the visible viewer area.
         const fitScale = Math.min(
             holder.clientWidth / img.naturalWidth,
             holder.clientHeight / img.naturalHeight,
@@ -160,19 +160,20 @@
         img.style.height = `${displayHeight}px`;
         img.style.maxWidth = "none";
         img.style.maxHeight = "none";
+        img.style.flex = "none";
+        // Center each axis independently when the image is smaller than the viewport.
+        // If it overflows an axis, keep its origin at zero so it remains scrollable.
+        img.style.marginLeft = `${Math.max(0, (holder.clientWidth - displayWidth) / 2)}px`;
+        img.style.marginTop = `${Math.max(0, (holder.clientHeight - displayHeight) / 2)}px`;
 
-        const zoomed = viewerState.zoom > 1;
-        // Keep the image centered in the viewer. When it becomes larger than
-        // the viewport, start at its center so users can scroll in every direction.
-        holder.style.alignItems = zoomed ? "flex-start" : "center";
-        holder.style.justifyContent = zoomed ? "flex-start" : "center";
-        if (zoomed) {
-            holder.scrollLeft = Math.max(0, (displayWidth - holder.clientWidth) / 2);
-            holder.scrollTop = Math.max(0, (displayHeight - holder.clientHeight) / 2);
-        } else {
-            holder.scrollTop = 0;
-            holder.scrollLeft = 0;
-        }
+        const targetLeft = displayWidth > holder.clientWidth
+            ? (displayWidth - holder.clientWidth) / 2 : 0;
+        const targetTop = displayHeight > holder.clientHeight
+            ? (displayHeight - holder.clientHeight) / 2 : 0;
+        requestAnimationFrame(() => {
+            holder.scrollLeft = targetLeft;
+            holder.scrollTop = targetTop;
+        });
     }
 
     function showViewerItem(nextIndex) {
@@ -324,6 +325,3 @@
     window.setInterval(() => loadGallery({ silent: true }), 15000);
 
 })();
-
-
-
