@@ -4,44 +4,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#071C31">
+
     <title>Kelola Galeri - SI DINO</title>
+
+    <link rel="icon" type="image/svg+xml" href="/public/images/Kabupaten%20Ogan%20Komering%20Ulu-logobase.net.svg">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+
     <style>
-        body {
-            background: #f4f6f9;
-        }
-
-        .sidebar {
-            background: #12372a;
-            min-height: 100vh;
-            color: white;
-        }
-
-        .sidebar a {
-            color: white;
-            text-decoration: none;
-            display: block;
-            padding: 10px 12px;
-            border-radius: 8px;
-        }
-
-        .sidebar a:hover,
-        .sidebar a.active {
-            background: #285943;
-        }
-
-        .panel {
-            background: white;
-            border-radius: 12px;
-            padding: 22px;
+        body.auth-pending {
+            display: none;
         }
 
         .media-preview {
+            display: block;
             width: 100%;
-            height: 110px;
+            height: 150px;
             object-fit: cover;
-            border-radius: 8px;
+            border-radius: 10px;
+            background: #e9eef4;
         }
 
         .media-item {
@@ -50,128 +34,268 @@
 
         .remove-media {
             position: absolute;
-            top: 5px;
-            right: 5px;
+            top: 8px;
+            right: 18px;
+            z-index: 2;
+            border-radius: 50%;
         }
 
-        @media (max-width: 767px) {
-            .sidebar {
-                min-height: auto;
+        .media-empty {
+            padding: 24px;
+            color: #6c757d;
+            text-align: center;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .table-actions {
+            white-space: nowrap;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: .78rem;
+            font-weight: 600;
+        }
+
+        .status-published {
+            color: #146c43;
+            background: #d1e7dd;
+        }
+
+        .status-draft {
+            color: #41464b;
+            background: #e2e3e5;
+        }
+
+        .gallery-heading {
+            color: var(--sidino-navy);
+            font-weight: 750;
+        }
+
+        #notice .alert {
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 575.98px) {
+            .gallery-heading {
+                font-size: 1.35rem;
             }
-        }
 
-        body.auth-pending {
-            display: none;
+            .gallery-header {
+                align-items: flex-start !important;
+                flex-wrap: wrap;
+            }
+
+            .gallery-header .btn {
+                width: 100%;
+            }
+
+            .media-preview {
+                height: 110px;
+            }
         }
     </style>
 </head>
 
 <body class="auth-pending">
-    <div class="container-fluid">
-        <div class="row">
-            <aside class="col-md-2 sidebar p-3">
-                <h5 class="mb-4"><i class="bi bi-images"></i> SI DINO</h5>
-                <a href="dashboard.html"><i class="bi bi-grid me-2"></i> Dashboard</a>
-                <a href="inovasi.html"><i class="bi bi-lightbulb me-2"></i> Inovasi</a>
-                <a href="galeri.html" class="active"><i class="bi bi-images me-2"></i> Galeri</a>
-                <a href="statistik.html"><i class="bi bi-bar-chart me-2"></i> Statistik</a>
-                <hr>
-                <button id="logoutBtn" class="btn btn-outline-light btn-sm w-100">
-                    <i class="bi bi-box-arrow-right"></i> Keluar
-                </button>
-            </aside>
 
-            <main class="col-md-10 p-3 p-md-4">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <div>
-                        <h3 class="mb-1">Kelola Galeri</h3>
-                        <p class="text-secondary mb-0">Dokumentasi foto dan video kegiatan.</p>
-                    </div>
-                    <button id="newBtn" class="btn btn-success">
-                        <i class="bi bi-plus-lg"></i> Tambah
-                    </button>
+    <aside class="admin-sidebar" aria-label="Navigasi admin">
+        <div class="admin-brand">
+            <span class="admin-brand-icon">
+                <i class="bi bi-buildings"></i>
+            </span>
+            <span class="admin-brand-text">SI DINO</span>
+        </div>
+
+        <div class="admin-nav-label">Menu utama</div>
+
+        <nav>
+            <a href="dashboard.html" class="admin-nav-link">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="inovasi.html" class="admin-nav-link">
+                <i class="bi bi-lightbulb"></i>
+                <span>Inovasi</span>
+            </a>
+
+            <a href="galeri.html" class="admin-nav-link">
+                <i class="bi bi-images"></i>
+                <span>Galeri</span>
+            </a>
+
+            <a href="statistik.html" class="admin-nav-link">
+                <i class="bi bi-bar-chart"></i>
+                <span>Statistik</span>
+            </a>
+
+            <a href="akun.html" class="admin-nav-link">
+                <i class="bi bi-people"></i>
+                <span>Kelola Akun</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <button id="logoutBtn" class="admin-logout" type="button">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Keluar</span>
+            </button>
+        </div>
+    </aside>
+
+    <div class="admin-sidebar-backdrop"></div>
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <button id="sidebarToggle" class="admin-icon-button" type="button" aria-label="Buka atau ciutkan navigasi"
+                title="Buka atau ciutkan navigasi">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+
+            <div>
+                <h1 class="admin-page-title">Kelola Galeri</h1>
+                <p class="admin-page-description">
+                    Dokumentasi foto dan video kegiatan.
+                </p>
+            </div>
+        </header>
+
+        <div id="notice" aria-live="polite"></div>
+
+        <section class="panel mb-4" id="editor" hidden>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 id="formTitle" class="h5 mb-1">Tambah Dokumentasi</h2>
+                    <p class="text-secondary small mb-0">
+                        Lengkapi informasi dan pilih media dokumentasi.
+                    </p>
                 </div>
 
-                <div id="notice"></div>
+                <button id="closeEditorBtn" type="button" class="btn btn-outline-secondary btn-sm"
+                    aria-label="Tutup formulir">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
 
-                <section id="editor" class="panel mb-4" hidden>
-                    <h5 id="formTitle" class="mb-3">Tambah Dokumentasi</h5>
-                    <form id="galleryForm">
-                        <input type="hidden" id="postId">
+            <form id="galleryForm">
+                <input type="hidden" id="postId">
 
-                        <div class="mb-3">
-                            <label class="form-label" for="title">Judul kegiatan *</label>
-                            <input class="form-control" id="title" maxlength="200" required>
-                        </div>
+                <div class="mb-3">
+                    <label class="form-label" for="title">
+                        Judul kegiatan <span class="text-danger">*</span>
+                    </label>
+                    <input class="form-control" id="title" maxlength="200" placeholder="Masukkan judul kegiatan"
+                        required>
+                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label" for="description">Deskripsi</label>
-                            <textarea class="form-control" id="description" rows="3"></textarea>
-                        </div>
+                <div class="mb-3">
+                    <label class="form-label" for="description">
+                        Deskripsi
+                    </label>
+                    <textarea class="form-control" id="description" rows="4"
+                        placeholder="Tuliskan deskripsi kegiatan"></textarea>
+                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label" for="activityDate">Tanggal kegiatan</label>
-                            <input class="form-control" id="activityDate" type="date">
-                        </div>
+                <div class="mb-3">
+                    <label class="form-label" for="activityDate">
+                        Tanggal kegiatan
+                    </label>
+                    <input class="form-control" id="activityDate" type="date">
+                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label" for="mediaFiles">Foto/video</label>
-                            <input class="form-control" id="mediaFiles" type="file"
-                                accept="image/*,video/mp4,video/webm,video/quicktime" multiple>
-                            <div class="form-text">
-                                Bisa memilih beberapa file sekaligus. Format video yang didukung:
-                                MP4, WebM, dan MOV. Pilih file baru untuk menambahkan media.
-                            </div>
-                        </div>
+                <div class="mb-3">
+                    <label class="form-label" for="mediaFiles">
+                        Foto atau video
+                    </label>
+                    <input class="form-control" id="mediaFiles" type="file"
+                        accept="image/*,video/mp4,video/webm,video/quicktime" multiple>
 
-                        <div id="mediaPreview" class="row g-3 mb-3"></div>
-
-                        <div class="mb-3">
-                            <label class="form-label" for="status">Status publikasi</label>
-                            <select class="form-select" id="status">
-                                <option value="draft">Draft</option>
-                                <option value="published">Published</option>
-                            </select>
-                        </div>
-
-                        <button class="btn btn-success" id="saveBtn" type="submit">
-                            <i class="bi bi-save"></i> Simpan
-                        </button>
-                        <button class="btn btn-secondary" id="cancelBtn" type="button">
-                            Batal
-                        </button>
-                    </form>
-                </section>
-
-                <section class="panel">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="mb-0">Daftar Dokumentasi</h5>
-                        <button id="refreshBtn" class="btn btn-outline-success btn-sm">
-                            <i class="bi bi-arrow-clockwise"></i> Muat ulang
-                        </button>
+                    <div class="form-text">
+                        Pilih satu atau beberapa file. Format video yang didukung
+                        adalah MP4, WebM, dan MOV. Ukuran maksimum setiap file 50 MB.
+                        Saat mengedit, file baru akan ditambahkan ke media yang ada.
                     </div>
-                    <div class="table-responsive">
-                        <table class="table align-middle">
-                            <thead>
-                                <tr>
-                                    <th>Judul</th>
-                                    <th>Tanggal</th>
-                                    <th>Media</th>
-                                    <th>Status</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="galleryList">
-                                <tr>
-                                    <td colspan="5">Memuat data...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                </div>
+
+                <div id="mediaPreview" class="row g-3 mb-3"></div>
+
+                <div class="mb-4">
+                    <label class="form-label" for="status">
+                        Status publikasi
+                    </label>
+                    <select class="form-select" id="status">
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                    </select>
+                    <div class="form-text">
+                        Hanya dokumentasi berstatus Published yang ditampilkan
+                        pada galeri publik.
                     </div>
-                </section>
-            </main>
-        </div>
-    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" id="saveBtn" type="submit">
+                        <i class="bi bi-save me-1"></i>
+                        Simpan dokumentasi
+                    </button>
+
+                    <button class="btn btn-outline-secondary" id="cancelBtn" type="button">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="gallery-header d-flex justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h2 class="h5 gallery-heading mb-1">Daftar Dokumentasi</h2>
+                    <p class="text-secondary small mb-0">
+                        Kelola dokumentasi yang tersimpan.
+                    </p>
+                </div>
+
+                <button id="newBtn" class="btn btn-primary" type="button">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Tambah dokumentasi
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Judul kegiatan</th>
+                            <th>Tanggal</th>
+                            <th>Media</th>
+                            <th>Status</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="galleryList">
+                        <tr>
+                            <td colspan="5" class="text-center text-secondary py-4">
+                                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                                Memuat data...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="text-center text-secondary small py-4">
+            SI DINO &middot; Panel Administrasi
+        </footer>
+    </main>
+
+    <script src="admin.js"></script>
 
     <script type="module">
         import { supabase } from "../js/supabase.js";
@@ -184,46 +308,69 @@
         let existingMedia = [];
         let removedMediaIds = new Set();
         let selectedFiles = [];
+        let previewUrls = [];
 
         function escapeHTML(value = "") {
             return String(value).replace(/[&<>"']/g, char => ({
-                "&": "&amp;", "<": "&lt;", ">": "&gt;",
-                '"': "&quot;", "'": "&#39;"
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
             })[char]);
         }
 
         function notify(message, type = "info") {
-            $("notice").innerHTML =
-                `<div class="alert alert-${type}">${escapeHTML(message)}</div>`;
+            $("notice").innerHTML = `
+                <div class="alert alert-${escapeHTML(type)} alert-dismissible fade show" role="alert">
+                    ${escapeHTML(message)}
+                    <button type="button" class="btn-close"
+                        data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+            `;
+
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
         async function checkAccess() {
-            const { data: { user }, error } = await supabase.auth.getUser();
-            if (error || !user) {
-                window.location.href = "index.html";
+            try {
+                const {
+                    data: { user },
+                    error
+                } = await supabase.auth.getUser();
+
+                if (error || !user) {
+                    window.location.replace("index.html");
+                    return false;
+                }
+
+                const { data: profile, error: profileError } = await supabase
+                    .from("profiles")
+                    .select("role")
+                    .eq("id", user.id)
+                    .single();
+
+                if (
+                    profileError ||
+                    !profile ||
+                    !["owner", "admin"].includes(profile.role)
+                ) {
+                    await supabase.auth.signOut();
+                    window.location.replace("index.html");
+                    return false;
+                }
+
+                currentUser = user;
+
+                // Halaman baru ditampilkan setelah akses terverifikasi.
+                document.body.classList.remove("auth-pending");
+                return true;
+
+            } catch (error) {
+                console.error("Pemeriksaan akses gagal:", error);
+                window.location.replace("index.html");
                 return false;
             }
-
-            const { data: profile, error: profileError } = await supabase
-                .from("profiles")
-                .select("role")
-                .eq("id", user.id)
-                .single();
-
-            if (profileError || !profile ||
-                !["owner", "admin"].includes(profile.role)) {
-                await supabase.auth.signOut();
-                window.location.href = "index.html";
-                return false;
-            }
-
-            currentUser = user;
-
-            // Tampilkan halaman setelah autentikasi dan peran terverifikasi.
-            document.body.classList.remove("auth-pending");
-
-            return true;
         }
 
         function isVideo(media) {
@@ -239,47 +386,81 @@
             return data.signedUrl;
         }
 
+        function clearPreviewUrls() {
+            previewUrls.forEach(url => URL.revokeObjectURL(url));
+            previewUrls = [];
+        }
+
         async function showPreview() {
             const container = $("mediaPreview");
-            container.innerHTML = "";
-            let html = "";
+            clearPreviewUrls();
+
+            const items = [];
 
             for (const media of existingMedia) {
                 if (removedMediaIds.has(media.id)) continue;
 
                 try {
                     const url = await getSignedUrl(media.media_url);
-                    html += `
-        <div class="col-6 col-md-3 media-item">
-          ${isVideo(media)
-                            ? `<video class="media-preview" src="${url}" controls></video>`
-                            : `<img class="media-preview" src="${url}" alt="Media galeri">`}
-          <button type="button" class="btn btn-danger btn-sm remove-media"
-            data-remove-existing="${escapeHTML(media.id)}"
-            title="Tandai untuk dihapus">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>`;
+
+                    items.push(`
+                        <div class="col-6 col-md-4 col-lg-3 media-item">
+                            ${isVideo(media)
+                            ? `<video class="media-preview" src="${url}" controls preload="metadata"></video>`
+                            : `<img class="media-preview" src="${url}" alt="Media galeri" loading="lazy">`
+                        }
+                            <button
+                                type="button"
+                                class="btn btn-danger btn-sm remove-media"
+                                data-remove-existing="${escapeHTML(media.id)}"
+                                title="Tandai media untuk dihapus"
+                                aria-label="Hapus media">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                    `);
                 } catch (error) {
-                    console.error("Preview gagal:", error);
+                    console.error("Preview media lama gagal:", error);
+                    items.push(`
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="media-empty small">
+                                Pratinjau media tidak tersedia.
+                            </div>
+                        </div>
+                    `);
                 }
             }
 
             selectedFiles.forEach((file, index) => {
                 const url = URL.createObjectURL(file);
-                html += `
-      <div class="col-6 col-md-3 media-item">
-        ${file.type.startsWith("video/")
-                        ? `<video class="media-preview" src="${url}" controls></video>`
-                        : `<img class="media-preview" src="${url}" alt="Pratinjau">`}
-        <button type="button" class="btn btn-danger btn-sm remove-media"
-          data-remove-new="${index}" title="Hapus pilihan">
-          <i class="bi bi-x-lg"></i>
-        </button>
-      </div>`;
+                previewUrls.push(url);
+
+                items.push(`
+                    <div class="col-6 col-md-4 col-lg-3 media-item">
+                        ${file.type.startsWith("video/")
+                        ? `<video class="media-preview" src="${url}" controls preload="metadata"></video>`
+                        : `<img class="media-preview" src="${url}" alt="Pratinjau media baru">`
+                    }
+                        <button
+                            type="button"
+                            class="btn btn-danger btn-sm remove-media"
+                            data-remove-new="${index}"
+                            title="Hapus file pilihan"
+                            aria-label="Hapus file pilihan">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                `);
             });
 
-            container.innerHTML = html;
+            container.innerHTML = items.length
+                ? items.join("")
+                : `<div class="col-12">
+                       <div class="media-empty">
+                           <i class="bi bi-images fs-3 d-block mb-2"></i>
+                           Belum ada media yang dipilih.
+                       </div>
+                   </div>`;
         }
 
         $("mediaPreview").addEventListener("click", async event => {
@@ -301,47 +482,70 @@
             const files = [...event.target.files];
 
             for (const file of files) {
-                if (!(file.type.startsWith("image/") ||
-                    ["video/mp4", "video/webm", "video/quicktime"].includes(file.type))) {
-                    notify(`Format tidak didukung: ${file.name}`, "warning");
+                const supported =
+                    file.type.startsWith("image/") ||
+                    [
+                        "video/mp4",
+                        "video/webm",
+                        "video/quicktime"
+                    ].includes(file.type);
+
+                if (!supported) {
+                    notify(`Format file tidak didukung: ${file.name}`, "warning");
                     continue;
                 }
 
                 if (file.size > MAX_FILE_SIZE) {
-                    notify(`${file.name} melebihi batas 50 MB.`, "warning");
+                    notify(`${file.name} melebihi batas ukuran 50 MB.`, "warning");
                     continue;
                 }
 
                 selectedFiles.push(file);
             }
 
-            // Reset input agar file yang sama bisa dipilih kembali jika diperlukan.
+            // Mengizinkan pemilihan file yang sama kembali.
             event.target.value = "";
             await showPreview();
         });
 
         function resetForm() {
+            clearPreviewUrls();
             $("galleryForm").reset();
             $("postId").value = "";
             $("formTitle").textContent = "Tambah Dokumentasi";
             $("editor").hidden = true;
+
             existingMedia = [];
             removedMediaIds.clear();
             selectedFiles = [];
+
             $("mediaPreview").innerHTML = "";
+        }
+
+        function openEditor() {
+            $("editor").hidden = false;
+            $("editor").scrollIntoView({ behavior: "smooth", block: "start" });
+            $("title").focus({ preventScroll: true });
         }
 
         $("newBtn").addEventListener("click", () => {
             resetForm();
-            $("editor").hidden = false;
-            $("editor").scrollIntoView({ behavior: "smooth" });
+            openEditor();
         });
 
         $("cancelBtn").addEventListener("click", resetForm);
+        $("closeEditorBtn").addEventListener("click", resetForm);
 
         async function loadGallery() {
-            $("galleryList").innerHTML =
-                '<tr><td colspan="5">Memuat data...</td></tr>';
+            $("galleryList").innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center text-secondary py-4">
+                        <span class="spinner-border spinner-border-sm me-2"
+                            aria-hidden="true"></span>
+                        Memuat data...
+                    </td>
+                </tr>
+            `;
 
             const { data: posts, error } = await supabase
                 .from("gallery_posts")
@@ -349,15 +553,26 @@
                 .order("created_at", { ascending: false });
 
             if (error) {
-                $("galleryList").innerHTML =
-                    '<tr><td colspan="5">Gagal memuat data.</td></tr>';
+                $("galleryList").innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center text-danger py-4">
+                            Gagal memuat data dokumentasi.
+                        </td>
+                    </tr>
+                `;
                 notify(error.message, "danger");
                 return;
             }
 
             if (!posts?.length) {
-                $("galleryList").innerHTML =
-                    '<tr><td colspan="5">Belum ada dokumentasi.</td></tr>';
+                $("galleryList").innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary py-5">
+                            <i class="bi bi-images fs-2 d-block mb-2"></i>
+                            Belum ada dokumentasi. Klik Tambah dokumentasi untuk memulai.
+                        </td>
+                    </tr>
+                `;
                 return;
             }
 
@@ -370,29 +585,57 @@
                 return;
             }
 
+            const counts = new Map();
+
+            (mediaRows || []).forEach(media => {
+                counts.set(
+                    media.post_id,
+                    (counts.get(media.post_id) || 0) + 1
+                );
+            });
+
             $("galleryList").innerHTML = posts.map(post => {
-                const count = mediaRows.filter(media => media.post_id === post.id).length;
-                const badge = post.status === "published"
-                    ? "success" : "secondary";
+                const count = counts.get(post.id) || 0;
+                const published = post.status === "published";
 
                 return `
-      <tr>
-        <td>${escapeHTML(post.title)}</td>
-        <td>${escapeHTML(post.activity_date || "-")}</td>
-        <td>${count} file</td>
-        <td><span class="badge bg-${badge}">
-          ${escapeHTML(post.status)}</span></td>
-        <td class="text-nowrap">
-          <button class="btn btn-outline-primary btn-sm"
-            data-edit="${escapeHTML(post.id)}" title="Edit">
-            <i class="bi bi-pencil"></i>
-          </button>
-          <button class="btn btn-outline-danger btn-sm"
-            data-delete="${escapeHTML(post.id)}" title="Hapus">
-            <i class="bi bi-trash"></i>
-          </button>
-        </td>
-      </tr>`;
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">${escapeHTML(post.title)}</div>
+                        </td>
+                        <td>${escapeHTML(post.activity_date || "-")}</td>
+                        <td>
+                            <span class="text-nowrap">
+                                <i class="bi bi-paperclip me-1"></i>
+                                ${count} file
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge ${published
+                        ? "status-published"
+                        : "status-draft"}">
+                                ${published ? "Published" : "Draft"}
+                            </span>
+                        </td>
+                        <td class="text-end table-actions">
+                            <button
+                                class="btn btn-outline-primary btn-sm"
+                                data-edit="${escapeHTML(post.id)}"
+                                title="Edit dokumentasi"
+                                aria-label="Edit ${escapeHTML(post.title)}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+
+                            <button
+                                class="btn btn-outline-danger btn-sm"
+                                data-delete="${escapeHTML(post.id)}"
+                                title="Hapus dokumentasi"
+                                aria-label="Hapus ${escapeHTML(post.title)}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
             }).join("");
         }
 
@@ -400,8 +643,13 @@
             const editButton = event.target.closest("[data-edit]");
             const deleteButton = event.target.closest("[data-delete]");
 
-            if (editButton) await editPost(editButton.dataset.edit);
-            if (deleteButton) await deletePost(deleteButton.dataset.delete);
+            if (editButton) {
+                await editPost(editButton.dataset.edit);
+            }
+
+            if (deleteButton) {
+                await deletePost(deleteButton.dataset.delete);
+            }
         });
 
         async function editPost(id) {
@@ -427,22 +675,27 @@
                 return;
             }
 
+            resetForm();
+
             $("postId").value = post.id;
             $("title").value = post.title || "";
             $("description").value = post.description || "";
             $("activityDate").value = post.activity_date || "";
-            $("status").value = post.status;
+            $("status").value = post.status || "draft";
             $("formTitle").textContent = "Edit Dokumentasi";
+
             existingMedia = media || [];
             removedMediaIds.clear();
             selectedFiles = [];
-            $("editor").hidden = false;
+
+            openEditor();
             await showPreview();
-            $("editor").scrollIntoView({ behavior: "smooth" });
         }
 
         async function deletePost(id) {
-            if (!confirm("Hapus postingan ini beserta semua medianya?")) return;
+            if (!confirm("Hapus dokumentasi ini beserta semua medianya?")) {
+                return;
+            }
 
             const { data: media, error: mediaError } = await supabase
                 .from("gallery_media")
@@ -454,7 +707,7 @@
                 return;
             }
 
-            const paths = media.map(item => item.media_url);
+            const paths = (media || []).map(item => item.media_url);
 
             if (paths.length) {
                 const { error: storageError } = await supabase.storage
@@ -462,7 +715,10 @@
                     .remove(paths);
 
                 if (storageError) {
-                    notify("Gagal menghapus file Storage: " + storageError.message, "danger");
+                    notify(
+                        "Gagal menghapus file Storage: " + storageError.message,
+                        "danger"
+                    );
                     return;
                 }
             }
@@ -487,6 +743,10 @@
                 return;
             }
 
+            if ($("postId").value === id) {
+                resetForm();
+            }
+
             notify("Dokumentasi berhasil dihapus.", "success");
             await loadGallery();
         }
@@ -494,6 +754,7 @@
         async function uploadSelectedFiles(postId) {
             for (let i = 0; i < selectedFiles.length; i++) {
                 const file = selectedFiles[i];
+
                 const safeName = file.name
                     .normalize("NFKD")
                     .replace(/[^a-zA-Z0-9._-]/g, "-")
@@ -508,20 +769,24 @@
                         upsert: false
                     });
 
-                if (uploadError) throw uploadError;
+                if (uploadError) {
+                    throw uploadError;
+                }
 
                 const { error: rowError } = await supabase
                     .from("gallery_media")
                     .insert({
                         post_id: postId,
-                        media_type: file.type.startsWith("video/") ? "video" : "image",
+                        media_type: file.type.startsWith("video/")
+                            ? "video"
+                            : "image",
                         media_url: path,
                         caption: "",
                         sort_order: existingMedia.length + i
                     });
 
                 if (rowError) {
-                    // Bersihkan file yang gagal dicatat ke database.
+                    // Bersihkan file jika pencatatan database gagal.
                     await supabase.storage.from(BUCKET).remove([path]);
                     throw rowError;
                 }
@@ -532,10 +797,18 @@
             event.preventDefault();
 
             const saveBtn = $("saveBtn");
+
+            if (saveBtn.disabled) return;
+
             saveBtn.disabled = true;
-            saveBtn.textContent = "Menyimpan...";
+            saveBtn.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2"
+                    aria-hidden="true"></span>
+                Menyimpan...
+            `;
 
             let postId = $("postId").value;
+
             const payload = {
                 title: $("title").value.trim(),
                 description: $("description").value.trim() || null,
@@ -544,7 +817,9 @@
             };
 
             try {
-                if (!payload.title) throw new Error("Judul kegiatan wajib diisi.");
+                if (!payload.title) {
+                    throw new Error("Judul kegiatan wajib diisi.");
+                }
 
                 if (postId) {
                     const { error } = await supabase
@@ -553,10 +828,14 @@
                         .eq("id", postId);
 
                     if (error) throw error;
+
                 } else {
                     const { data, error } = await supabase
                         .from("gallery_posts")
-                        .insert({ ...payload, author_id: currentUser.id })
+                        .insert({
+                            ...payload,
+                            author_id: currentUser.id
+                        })
                         .select("id")
                         .single();
 
@@ -564,15 +843,17 @@
                     postId = data.id;
                 }
 
-                // Hapus media lama yang ditandai pengguna.
+                // Hapus media lama yang telah ditandai.
                 const toRemove = existingMedia.filter(item =>
                     removedMediaIds.has(item.id)
                 );
 
                 if (toRemove.length) {
+                    const paths = toRemove.map(item => item.media_url);
+
                     const { error: storageError } = await supabase.storage
                         .from(BUCKET)
-                        .remove(toRemove.map(item => item.media_url));
+                        .remove(paths);
 
                     if (storageError) throw storageError;
 
@@ -589,25 +870,60 @@
                 resetForm();
                 notify("Dokumentasi berhasil disimpan.", "success");
                 await loadGallery();
+
             } catch (error) {
-                console.error(error);
-                notify("Penyimpanan gagal: " + (error.message || "Kesalahan tidak diketahui"),
-                    "danger");
+                console.error("Penyimpanan dokumentasi gagal:", error);
+
+                notify(
+                    "Penyimpanan gagal: " +
+                    (error.message || "Kesalahan tidak diketahui"),
+                    "danger"
+                );
+
             } finally {
                 saveBtn.disabled = false;
-                saveBtn.innerHTML = '<i class="bi bi-save"></i> Simpan';
+                saveBtn.innerHTML =
+                    '<i class="bi bi-save me-1"></i> Simpan dokumentasi';
             }
         });
 
-        $("refreshBtn").addEventListener("click", loadGallery);
+        $("refreshBtn")?.addEventListener("click", loadGallery);
+
+        // Tombol muat ulang ditambahkan pada bagian daftar.
+        const refreshButton = document.createElement("button");
+        refreshButton.type = "button";
+        refreshButton.id = "refreshBtn";
+        refreshButton.className = "btn btn-outline-primary btn-sm";
+        refreshButton.innerHTML =
+            '<i class="bi bi-arrow-clockwise me-1"></i> Muat ulang';
+
+        const galleryHeader = document.querySelector(".gallery-header");
+        if (galleryHeader) {
+            galleryHeader.appendChild(refreshButton);
+        }
+
+        refreshButton.addEventListener("click", loadGallery);
 
         $("logoutBtn").addEventListener("click", async () => {
-            await supabase.auth.signOut();
-            window.location.href = "index.html";
+            const confirmed = confirm("Apakah kamu yakin ingin keluar?");
+            if (!confirmed) return;
+
+            const { error } = await supabase.auth.signOut();
+
+            if (error) {
+                notify("Gagal keluar: " + error.message, "danger");
+                return;
+            }
+
+            window.location.replace("index.html");
         });
 
-        if (await checkAccess()) await loadGallery();
+        if (await checkAccess()) {
+            await loadGallery();
+        }
     </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

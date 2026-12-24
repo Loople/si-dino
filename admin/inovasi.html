@@ -4,397 +4,779 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kelola Inovasi — SI DINO</title>
+    <meta name="theme-color" content="#071C31">
+
+    <title>Kelola Inovasi - SI DINO</title>
+
+    <link rel="icon" type="image/svg+xml" href="/public/images/Kabupaten%20Ogan%20Komering%20Ulu-logobase.net.svg">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f3f6f9;
-            color: #1f2937;
-        }
-
-        header {
-            padding: 18px 24px;
-            background: #14532d;
-            color: white;
-        }
-
-        header a {
-            color: white;
-        }
-
-        main {
-            max-width: 1100px;
-            margin: auto;
-            padding: 24px;
-        }
-
-        .panel {
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            margin-bottom: 22px;
-            box-shadow: 0 3px 14px #0000000a;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px;
-        }
-
-        label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 7px;
-        }
-
-        input,
-        select,
-        textarea {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-            font: inherit;
-        }
-
-        textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
-
-        .full {
-            grid-column: 1 / -1;
-        }
-
-        button {
-            padding: 10px 14px;
-            border: 0;
-            border-radius: 7px;
-            cursor: pointer;
-            margin: 3px;
-        }
-
-        .primary {
-            background: #14532d;
-            color: white;
-        }
-
-        .secondary {
-            background: #e2e8f0;
-            color: #1f2937;
-        }
-
-        .danger {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .table-wrap {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 650px;
-        }
-
-        th,
-        td {
-            text-align: left;
-            padding: 12px;
-            border-bottom: 1px solid #e2e8f0;
-            vertical-align: top;
-        }
-
-        th {
-            background: #f8fafc;
-        }
-
-        .muted {
-            color: #64748b;
-        }
-
-        #message {
-            white-space: pre-wrap;
-            margin: 12px 0;
-        }
-
-        @media (max-width: 650px) {
-            main {
-                padding: 14px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .full {
-                grid-column: auto;
-            }
-        }
-
         body.auth-pending {
             display: none;
+        }
+
+        .innovation-heading {
+            color: var(--sidino-navy);
+            font-weight: 750;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: .78rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-published {
+            color: #146c43;
+            background: #d1e7dd;
+        }
+
+        .status-draft {
+            color: #41464b;
+            background: #e2e3e5;
+        }
+
+        .table-actions {
+            white-space: nowrap;
+        }
+
+        .innovation-summary {
+            color: #6c757d;
+            font-size: .875rem;
+            overflow-wrap: anywhere;
+            max-width: 420px;
+        }
+
+        .cover-preview {
+            display: none;
+            width: 100%;
+            max-width: 240px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #e9eef4;
+            margin-top: 10px;
+        }
+
+        #notice .alert {
+            overflow-wrap: anywhere;
+        }
+
+        /* Header daftar: judul kiri, tambah tengah, muat ulang kanan */
+        .innovation-list-header {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 1.5rem;
+        }
+
+        .innovation-list-heading {
+            min-width: 0;
+        }
+
+        .innovation-add-button {
+            justify-self: center;
+            white-space: nowrap;
+        }
+
+        .innovation-refresh-button {
+            justify-self: end;
+            white-space: nowrap;
+        }
+
+        .innovation-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 767.98px) {
+            .innovation-list-header {
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 12px;
+            }
+
+            .innovation-list-heading {
+                grid-column: 1 / -1;
+            }
+
+            .innovation-add-button {
+                justify-self: start;
+            }
+
+            .innovation-refresh-button {
+                justify-self: end;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .innovation-heading {
+                font-size: 1.25rem;
+            }
+
+            .innovation-list-header {
+                gap: 12px;
+            }
+
+            .innovation-add-button,
+            .innovation-refresh-button {
+                font-size: .875rem;
+            }
+
+            .innovation-toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .innovation-toolbar .btn {
+                width: 100%;
+            }
+
+            .table-actions .btn {
+                margin-bottom: 4px;
+            }
         }
     </style>
 </head>
 
 <body class="auth-pending">
-    <header>
-        <a href="/admin/dashboard.html">← Kembali ke Dashboard</a>
-        <h1>Pengelolaan Inovasi</h1>
-    </header>
 
-    <main>
-        <section class="panel">
-            <h2 id="form-title">Tambah Inovasi</h2>
+    <aside class="admin-sidebar" aria-label="Navigasi admin">
+        <div class="admin-brand">
+            <span class="admin-brand-icon">
+                <i class="bi bi-buildings"></i>
+            </span>
+            <span class="admin-brand-text">SI DINO</span>
+        </div>
 
-            <form id="innovation-form">
-                <input type="hidden" id="record-id">
+        <div class="admin-nav-label">Menu utama</div>
 
-                <div class="form-grid">
-                    <div>
-                        <label for="title">Judul inovasi *</label>
-                        <input id="title" maxlength="200" required>
+        <nav>
+            <a href="dashboard.html" class="admin-nav-link">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="inovasi.html" class="admin-nav-link">
+                <i class="bi bi-lightbulb"></i>
+                <span>Inovasi</span>
+            </a>
+
+            <a href="galeri.html" class="admin-nav-link">
+                <i class="bi bi-images"></i>
+                <span>Galeri</span>
+            </a>
+
+            <a href="statistik.html" class="admin-nav-link">
+                <i class="bi bi-bar-chart"></i>
+                <span>Statistik</span>
+            </a>
+
+            <a href="akun.html" class="admin-nav-link">
+                <i class="bi bi-people"></i>
+                <span>Kelola Akun</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <button id="logoutBtn" class="admin-logout" type="button">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Keluar</span>
+            </button>
+        </div>
+    </aside>
+
+    <div class="admin-sidebar-backdrop"></div>
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <button id="sidebarToggle" class="admin-icon-button" type="button" aria-label="Buka atau ciutkan navigasi"
+                title="Buka atau ciutkan navigasi">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+
+            <div>
+                <h1 class="admin-page-title">Kelola Inovasi</h1>
+                <p class="admin-page-description">
+                    Pengelolaan data dan publikasi inovasi.
+                </p>
+            </div>
+        </header>
+
+        <div id="notice" aria-live="polite"></div>
+
+        <!-- Form tambah dan edit -->
+        <section class="panel mb-4" id="editor" hidden>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 id="formTitle" class="h5 mb-1">Tambah Inovasi</h2>
+                    <p class="text-secondary small mb-0">
+                        Lengkapi informasi inovasi yang akan disimpan.
+                    </p>
+                </div>
+
+                <button id="closeEditorBtn" type="button" class="btn btn-outline-secondary btn-sm"
+                    aria-label="Tutup formulir">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <form id="innovationForm">
+                <input type="hidden" id="innovationId">
+
+                <div class="mb-3">
+                    <label class="form-label" for="title">
+                        Judul inovasi <span class="text-danger">*</span>
+                    </label>
+                    <input class="form-control" id="title" maxlength="250" placeholder="Masukkan judul inovasi"
+                        required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="year">
+                        Tahun <span class="text-danger">*</span>
+                    </label>
+                    <input class="form-control" id="year" type="number" min="1900" max="2100" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="summary">
+                        Ringkasan inovasi
+                    </label>
+                    <textarea class="form-control" id="summary" rows="3" maxlength="1000"
+                        placeholder="Tuliskan ringkasan singkat inovasi"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="bodyContent">
+                        Isi / deskripsi lengkap
+                    </label>
+                    <textarea class="form-control" id="bodyContent" rows="7"
+                        placeholder="Tuliskan penjelasan lengkap inovasi"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="coverUrl">
+                        URL gambar sampul
+                    </label>
+                    <input class="form-control" id="coverUrl" type="url" placeholder="https://contoh.com/gambar.jpg">
+
+                    <div class="form-text">
+                        Masukkan URL gambar yang bisa diakses oleh halaman publik.
                     </div>
 
-                    <div>
-                        <label for="year">Tahun *</label>
-                        <select id="year" required>
-                            <option value="2020">2020</option>
-                            <option value="2021">2021</option>
-                            <option value="2022">2022</option>
-                            <option value="2023">2023</option>
-                            <option value="2024">2024</option>
-                            <option value="2025">2025</option>
-                            <option value="2026" selected>2026</option>
-                        </select>
-                    </div>
+                    <img id="coverPreview" class="cover-preview" alt="Pratinjau gambar sampul">
+                </div>
 
-                    <div class="full">
-                        <label for="summary">Ringkasan</label>
-                        <textarea id="summary" maxlength="3000"></textarea>
-                    </div>
-
-                    <div class="full">
-                        <label for="body">Isi lengkap</label>
-                        <textarea id="body" style="min-height:180px"></textarea>
-                    </div>
-
-                    <div class="full">
-                        <label for="cover">URL gambar sampul (opsional)</label>
-                        <input id="cover" type="url" placeholder="https://...">
-                    </div>
-
-                    <div>
-                        <label for="status">Status</label>
-                        <select id="status">
-                            <option value="draft">Draft</option>
-                            <option value="published">Terbitkan</option>
-                        </select>
+                <div class="mb-4">
+                    <label class="form-label" for="status">
+                        Status publikasi
+                    </label>
+                    <select class="form-select" id="status" required>
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                    </select>
+                    <div class="form-text">
+                        Hanya inovasi berstatus Published yang seharusnya ditampilkan
+                        pada halaman publik.
                     </div>
                 </div>
 
-                <p>
-                    <button class="primary" id="save-button" type="submit">
-                        Simpan Inovasi
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" id="saveBtn" type="submit">
+                        <i class="bi bi-save me-1"></i>
+                        Simpan inovasi
                     </button>
-                    <button class="secondary" id="cancel-button" type="button">
-                        Batal Edit
-                    </button>
-                </p>
-            </form>
 
-            <p id="message" role="status" aria-live="polite"></p>
+                    <button class="btn btn-outline-secondary" id="cancelBtn" type="button">
+                        Batal
+                    </button>
+                </div>
+            </form>
         </section>
 
+        <!-- Daftar inovasi -->
         <section class="panel">
-            <h2>Daftar Inovasi</h2>
-            <p class="muted">Daftar ini mencakup draft dan konten terbit.</p>
 
-            <div class="table-wrap">
-                <table>
+            <!-- Disamakan dengan header Kelola Galeri -->
+            <div class="innovation-list-header">
+
+                <div class="innovation-list-heading">
+                    <h2 class="h5 innovation-heading mb-1">Daftar Inovasi</h2>
+                    <p class="text-secondary small mb-0">
+                        Kelola informasi dan status publikasi inovasi.
+                    </p>
+                </div>
+
+                <button id="newBtn" class="btn btn-primary innovation-add-button" type="button">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Tambah Inovasi
+                </button>
+
+                <button id="refreshBtn" class="btn btn-outline-primary innovation-refresh-button" type="button">
+                    <i class="bi bi-arrow-clockwise me-1"></i>
+                    Muat Ulang
+                </button>
+
+            </div>
+
+            <!-- Pencarian dan filter -->
+            <div class="row g-2 mb-3">
+                <div class="col-12 col-md-6">
+                    <input type="search" class="form-control" id="searchInput"
+                        placeholder="Cari judul atau ringkasan...">
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <select class="form-select" id="yearFilter">
+                        <option value="">Semua tahun</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">Semua status</option>
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="innovation-toolbar">
+                <small class="text-secondary" id="resultInfo">
+                    Memuat data...
+                </small>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Judul</th>
+                            <th>Informasi inovasi</th>
                             <th>Tahun</th>
                             <th>Status</th>
-                            <th>Tindakan</th>
+                            <th class="text-end">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody id="innovation-list">
+
+                    <tbody id="innovationList">
                         <tr>
-                            <td colspan="4">Memuat data...</td>
+                            <td colspan="4" class="text-center text-secondary py-4">
+                                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                                Memuat data...
+                            </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </section>
+
+        <footer class="text-center text-secondary small py-4">
+            SI DINO &middot; Panel Administrasi
+        </footer>
+
     </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="admin.js"></script>
 
     <script type="module">
         import { supabase } from "../js/supabase.js";
 
-        const form = document.querySelector("#innovation-form");
-        const list = document.querySelector("#innovation-list");
-        const message = document.querySelector("#message");
-        const saveButton = document.querySelector("#save-button");
+        const $ = id => document.getElementById(id);
 
         let currentUser = null;
+        let innovations = [];
+        let saving = false;
+        let loading = false;
 
-        const field = id => document.getElementById(id);
+        function notify(message, type = "info") {
+            const allowedTypes = ["success", "danger", "warning", "info"];
+            const alertType = allowedTypes.includes(type) ? type : "info";
 
-        function showMessage(text) {
-            message.textContent = text;
-        }
+            const alert = document.createElement("div");
+            alert.className = `alert alert-${alertType} alert-dismissible fade show`;
+            alert.setAttribute("role", "alert");
 
-        function resetForm() {
-            form.reset();
-            field("record-id").value = "";
-            field("year").value = "2026";
-            field("status").value = "draft";
-            field("form-title").textContent = "Tambah Inovasi";
-            saveButton.textContent = "Simpan Inovasi";
-        }
+            const messageNode = document.createElement("span");
+            messageNode.textContent = message;
 
-        async function initialize() {
-            const { data: { user }, error: authError } =
-                await supabase.auth.getUser();
+            const close = document.createElement("button");
+            close.type = "button";
+            close.className = "btn-close";
+            close.setAttribute("data-bs-dismiss", "alert");
+            close.setAttribute("aria-label", "Tutup");
 
-            if (authError || !user) {
-                location.replace("/admin/");
-                return;
-            }
-
-            const { data: profile, error } = await supabase
-                .from("profiles")
-                .select("role")
-                .eq("id", user.id)
-                .maybeSingle();
-
-            if (error || !profile ||
-                !["owner", "admin"].includes(profile.role)) {
-                await supabase.auth.signOut();
-                location.replace("/admin/");
-                return;
-            }
-
-            currentUser = user;
-
-            // Tampilkan halaman setelah autentikasi dan peran terverifikasi.
-            document.body.classList.remove("auth-pending");
-
-            await loadInnovations();
-        }
-
-        async function loadInnovations() {
-            list.replaceChildren();
-
-            const { data, error } = await supabase
-                .from("innovations")
-                .select("id, title, year, status, summary, body, cover_url, slug")
-                .order("year", { ascending: false })
-                .order("created_at", { ascending: false });
-
-            if (error) {
-                const row = document.createElement("tr");
-                const cell = document.createElement("td");
-                cell.colSpan = 4;
-                cell.textContent = "Gagal memuat data: " + error.message;
-                row.append(cell);
-                list.append(row);
-                return;
-            }
-
-            if (!data.length) {
-                const row = document.createElement("tr");
-                const cell = document.createElement("td");
-                cell.colSpan = 4;
-                cell.textContent = "Belum ada inovasi. Tambahkan melalui formulir.";
-                row.append(cell);
-                list.append(row);
-                return;
-            }
-
-            for (const item of data) {
-                const row = document.createElement("tr");
-
-                const titleCell = document.createElement("td");
-                titleCell.textContent = item.title;
-
-                const yearCell = document.createElement("td");
-                yearCell.textContent = String(item.year);
-
-                const statusCell = document.createElement("td");
-                statusCell.textContent =
-                    item.status === "published" ? "Terbit" : "Draft";
-
-                const actionCell = document.createElement("td");
-
-                const editButton = document.createElement("button");
-                editButton.className = "secondary";
-                editButton.textContent = "Edit";
-                editButton.addEventListener("click", () => editInnovation(item));
-
-                const deleteButton = document.createElement("button");
-                deleteButton.className = "danger";
-                deleteButton.textContent = "Hapus";
-                deleteButton.addEventListener("click", () =>
-                    deleteInnovation(item.id, item.title)
-                );
-
-                actionCell.append(editButton, deleteButton);
-                row.append(titleCell, yearCell, statusCell, actionCell);
-                list.append(row);
-            }
-        }
-
-        function editInnovation(item) {
-            field("record-id").value = item.id;
-            field("title").value = item.title || "";
-            field("year").value = String(item.year);
-            field("summary").value = item.summary || "";
-            field("body").value = item.body || "";
-            field("cover").value = item.cover_url || "";
-            field("status").value = item.status;
-
-            field("form-title").textContent = "Edit Inovasi";
-            saveButton.textContent = "Simpan Perubahan";
-            showMessage("Mode edit: " + item.title);
+            alert.append(messageNode, close);
+            $("notice").replaceChildren(alert);
 
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
-        form.addEventListener("submit", async event => {
-            event.preventDefault();
-            saveButton.disabled = true;
-            showMessage("Menyimpan...");
+        function showMessage(message, type = "secondary") {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
 
+            cell.colSpan = 4;
+            cell.className = `text-center text-${type} py-4`;
+            cell.textContent = message;
+
+            row.append(cell);
+            $("innovationList").replaceChildren(row);
+        }
+
+        async function checkAccess() {
             try {
-                const id = field("record-id").value;
+                const { data, error } = await supabase.auth.getUser();
 
-                const payload = {
-                    title: field("title").value.trim(),
-                    year: Number(field("year").value),
-                    summary: field("summary").value.trim(),
-                    body: field("body").value.trim(),
-                    cover_url: field("cover").value.trim() || null,
-                    status: field("status").value,
-                    updated_at: new Date().toISOString()
-                };
-
-                if (!payload.title) {
-                    showMessage("Judul wajib diisi.");
-                    return;
+                if (error || !data?.user) {
+                    window.location.replace("index.html");
+                    return false;
                 }
 
+                const user = data.user;
+
+                const { data: profile, error: profileError } = await supabase
+                    .from("profiles")
+                    .select("role")
+                    .eq("id", user.id)
+                    .single();
+
+                if (
+                    profileError ||
+                    !profile ||
+                    !["owner", "admin"].includes(profile.role)
+                ) {
+                    await supabase.auth.signOut();
+                    window.location.replace("index.html");
+                    return false;
+                }
+
+                currentUser = user;
+                document.body.classList.remove("auth-pending");
+                return true;
+            } catch (error) {
+                console.error("Pemeriksaan akses gagal:", error);
+                window.location.replace("index.html");
+                return false;
+            }
+        }
+
+        function makeSlug(value) {
+            return value
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-+|-+$/g, "");
+        }
+
+        function updateCoverPreview() {
+            const url = $("coverUrl").value.trim();
+            const preview = $("coverPreview");
+
+            preview.style.display = "none";
+            preview.removeAttribute("src");
+
+            if (!url) return;
+
+            try {
+                const parsed = new URL(url);
+
+                if (!["http:", "https:"].includes(parsed.protocol)) return;
+
+                preview.onload = () => {
+                    preview.style.display = "block";
+                };
+
+                preview.onerror = () => {
+                    preview.style.display = "none";
+                };
+
+                preview.src = parsed.href;
+            } catch {
+                // URL tidak valid: pratinjau tetap disembunyikan.
+            }
+        }
+
+        function updateYearFilter() {
+            const previousValue = $("yearFilter").value;
+
+            const years = [...new Set(
+                innovations
+                    .map(item => Number(item.year))
+                    .filter(year => Number.isInteger(year))
+            )].sort((a, b) => b - a);
+
+            const select = $("yearFilter");
+            select.replaceChildren();
+
+            const all = document.createElement("option");
+            all.value = "";
+            all.textContent = "Semua tahun";
+            select.append(all);
+
+            years.forEach(year => {
+                const option = document.createElement("option");
+                option.value = String(year);
+                option.textContent = String(year);
+                select.append(option);
+            });
+
+            if (years.includes(Number(previousValue))) {
+                select.value = previousValue;
+            }
+        }
+
+        async function loadInnovations() {
+            if (loading) return;
+
+            loading = true;
+
+            $("refreshBtn").disabled = true;
+            $("refreshBtn").innerHTML =
+                '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Memuat...';
+
+            showMessage("Memuat data inovasi...");
+
+            try {
+                const { data, error } = await supabase
+                    .from("innovations")
+                    .select("id, title, slug, year, summary, body, cover_url, status, author_id, created_at, updated_at")
+                    .order("created_at", { ascending: false });
+
+                if (error) throw error;
+
+                innovations = data || [];
+                updateYearFilter();
+                renderInnovations();
+            } catch (error) {
+                console.error("Gagal memuat inovasi:", error);
+                showMessage("Gagal memuat data inovasi.", "danger");
+                $("resultInfo").textContent = "Data gagal dimuat.";
+                notify(error.message || "Gagal memuat inovasi.", "danger");
+            } finally {
+                loading = false;
+                $("refreshBtn").disabled = false;
+                $("refreshBtn").innerHTML =
+                    '<i class="bi bi-arrow-clockwise me-1"></i> Muat Ulang';
+            }
+        }
+
+        function renderInnovations() {
+            const query = $("searchInput").value.trim().toLowerCase();
+            const year = $("yearFilter").value;
+            const status = $("statusFilter").value;
+
+            const filtered = innovations.filter(item => {
+                const matchesSearch =
+                    (item.title || "").toLowerCase().includes(query) ||
+                    (item.summary || "").toLowerCase().includes(query);
+
+                return matchesSearch &&
+                    (!year || String(item.year) === year) &&
+                    (!status || item.status === status);
+            });
+
+            $("resultInfo").textContent =
+                `Menampilkan ${filtered.length} dari ${innovations.length} inovasi`;
+
+            if (!filtered.length) {
+                showMessage(
+                    innovations.length
+                        ? "Tidak ada inovasi yang sesuai dengan pencarian."
+                        : "Belum ada inovasi. Klik Tambah Inovasi untuk memulai."
+                );
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+
+            filtered.forEach(item => {
+                const row = document.createElement("tr");
+
+                const infoCell = document.createElement("td");
+
+                const title = document.createElement("div");
+                title.className = "fw-semibold";
+                title.textContent = item.title || "Tanpa judul";
+
+                const summary = document.createElement("div");
+                summary.className = "innovation-summary mt-1";
+                summary.textContent = item.summary || "Tidak ada ringkasan.";
+
+                infoCell.append(title, summary);
+                row.append(infoCell);
+
+                const yearCell = document.createElement("td");
+                yearCell.textContent = item.year ?? "-";
+                row.append(yearCell);
+
+                const statusCell = document.createElement("td");
+                const badge = document.createElement("span");
+                const published = item.status === "published";
+
+                badge.className = `status-badge ${published ? "status-published" : "status-draft"
+                    }`;
+                badge.textContent = published ? "Published" : "Draft";
+
+                statusCell.append(badge);
+                row.append(statusCell);
+
+                const actionCell = document.createElement("td");
+                actionCell.className = "text-end table-actions";
+
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "btn btn-outline-primary btn-sm me-1";
+                editButton.title = "Edit inovasi";
+                editButton.setAttribute("aria-label", "Edit inovasi");
+                editButton.innerHTML = '<i class="bi bi-pencil"></i>';
+                editButton.addEventListener("click", () => editInnovation(item.id));
+
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.className = "btn btn-outline-danger btn-sm";
+                deleteButton.title = "Hapus inovasi";
+                deleteButton.setAttribute("aria-label", "Hapus inovasi");
+                deleteButton.innerHTML = '<i class="bi bi-trash"></i>';
+                deleteButton.addEventListener("click", () => deleteInnovation(item.id));
+
+                actionCell.append(editButton, deleteButton);
+                row.append(actionCell);
+
+                fragment.append(row);
+            });
+
+            $("innovationList").replaceChildren(fragment);
+        }
+
+        function resetForm() {
+            $("innovationForm").reset();
+            $("innovationId").value = "";
+            $("year").value = new Date().getFullYear();
+            $("status").value = "draft";
+
+            $("formTitle").textContent = "Tambah Inovasi";
+            $("saveBtn").innerHTML =
+                '<i class="bi bi-save me-1"></i> Simpan inovasi';
+
+            $("coverPreview").removeAttribute("src");
+            $("coverPreview").style.display = "none";
+            $("editor").hidden = true;
+            $("saveBtn").disabled = false;
+            saving = false;
+        }
+
+        function openEditor() {
+            $("editor").hidden = false;
+            $("editor").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+            $("title").focus({ preventScroll: true });
+        }
+
+        function editInnovation(id) {
+            const item = innovations.find(
+                entry => String(entry.id) === String(id)
+            );
+
+            if (!item) {
+                notify("Data inovasi tidak ditemukan.", "warning");
+                return;
+            }
+
+            $("innovationId").value = item.id;
+            $("title").value = item.title || "";
+            $("year").value = item.year || new Date().getFullYear();
+            $("summary").value = item.summary || "";
+            $("bodyContent").value = item.body || "";
+            $("coverUrl").value = item.cover_url || "";
+            $("status").value = item.status || "draft";
+
+            $("formTitle").textContent = "Edit Inovasi";
+            $("saveBtn").innerHTML =
+                '<i class="bi bi-save me-1"></i> Simpan perubahan';
+
+            updateCoverPreview();
+            openEditor();
+        }
+
+        async function saveInnovation(event) {
+            event.preventDefault();
+
+            if (saving) return;
+
+            if (!currentUser) {
+                notify(
+                    "Sesi login tidak ditemukan. Silakan login kembali.",
+                    "danger"
+                );
+                return;
+            }
+
+            const title = $("title").value.trim();
+            const year = Number($("year").value);
+            const coverUrl = $("coverUrl").value.trim();
+
+            if (!title) {
+                notify("Judul inovasi wajib diisi.", "warning");
+                return;
+            }
+
+            if (!Number.isInteger(year) || year < 1900 || year > 2100) {
+                notify("Tahun inovasi tidak valid.", "warning");
+                return;
+            }
+
+            if (coverUrl) {
+                try {
+                    const parsed = new URL(coverUrl);
+
+                    if (!["http:", "https:"].includes(parsed.protocol)) {
+                        throw new Error("URL tidak valid");
+                    }
+                } catch {
+                    notify("URL gambar sampul tidak valid.", "warning");
+                    return;
+                }
+            }
+
+            const id = $("innovationId").value;
+
+            const payload = {
+                title,
+                slug: makeSlug(title),
+                year,
+                summary: $("summary").value.trim() || null,
+                body: $("bodyContent").value.trim() || null,
+                cover_url: coverUrl || null,
+                status: $("status").value
+            };
+
+            if (!id) {
+                payload.author_id = currentUser.id;
+            }
+
+            saving = true;
+            $("saveBtn").disabled = true;
+            $("saveBtn").innerHTML =
+                '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Menyimpan...';
+
+            try {
                 let result;
 
                 if (id) {
@@ -402,71 +784,113 @@
                         .from("innovations")
                         .update(payload)
                         .eq("id", id)
-                        .select("id")
-                        .maybeSingle();
+                        .select("id");
                 } else {
                     result = await supabase
                         .from("innovations")
-                        .insert({
-                            ...payload,
-                            author_id: currentUser.id
-                        })
-                        .select("id")
-                        .single();
+                        .insert(payload)
+                        .select("id");
                 }
 
-                if (result.error) {
-                    showMessage("Gagal menyimpan: " + result.error.message);
-                    return;
-                }
+                if (result.error) throw result.error;
 
-                if (!result.data) {
-                    showMessage(
-                        "Tidak ada perubahan tersimpan. Periksa hak akses database."
+                if (!result.data?.length) {
+                    throw new Error(
+                        "Tidak ada data yang berubah. Periksa izin Supabase."
                     );
-                    return;
                 }
 
-                showMessage("Inovasi berhasil disimpan.");
                 resetForm();
                 await loadInnovations();
+
+                notify(
+                    id
+                        ? "Inovasi berhasil diperbarui."
+                        : "Inovasi berhasil ditambahkan.",
+                    "success"
+                );
             } catch (error) {
-                showMessage("Terjadi kesalahan saat menyimpan.");
-                console.error(error);
+                console.error("Gagal menyimpan inovasi:", error);
+                notify(error.message || "Gagal menyimpan inovasi.", "danger");
             } finally {
-                saveButton.disabled = false;
+                saving = false;
+                $("saveBtn").disabled = false;
+                $("saveBtn").innerHTML =
+                    '<i class="bi bi-save me-1"></i> ' +
+                    ($("innovationId").value
+                        ? "Simpan perubahan"
+                        : "Simpan inovasi");
             }
-        });
-
-        async function deleteInnovation(id, title) {
-            if (!confirm(`Yakin ingin menghapus inovasi "${title}"?`)) return;
-
-            const { data, error } = await supabase
-                .from("innovations")
-                .delete()
-                .eq("id", id)
-                .select("id");
-
-            if (error) {
-                showMessage("Gagal menghapus: " + error.message);
-                return;
-            }
-
-            if (!data?.length) {
-                showMessage("Data tidak terhapus. Periksa hak akses database.");
-                return;
-            }
-
-            showMessage("Inovasi berhasil dihapus.");
-            await loadInnovations();
         }
 
-        field("cancel-button").addEventListener("click", () => {
+        async function deleteInnovation(id) {
+            const item = innovations.find(
+                entry => String(entry.id) === String(id)
+            );
+
+            if (!item) return;
+
+            if (!window.confirm(
+                `Hapus inovasi "${item.title}"?\nData yang dihapus tidak dapat dikembalikan.`
+            )) {
+                return;
+            }
+
+            try {
+                const { data, error } = await supabase
+                    .from("innovations")
+                    .delete()
+                    .eq("id", id)
+                    .select("id");
+
+                if (error) throw error;
+
+                if (!data?.length) {
+                    throw new Error(
+                        "Data tidak terhapus. Periksa izin DELETE pada Supabase."
+                    );
+                }
+
+                await loadInnovations();
+                notify("Inovasi berhasil dihapus.", "success");
+            } catch (error) {
+                console.error("Gagal menghapus inovasi:", error);
+                notify(error.message || "Gagal menghapus inovasi.", "danger");
+            }
+        }
+
+        $("newBtn").addEventListener("click", () => {
             resetForm();
-            showMessage("");
+            openEditor();
         });
 
-        initialize();
+        $("cancelBtn").addEventListener("click", resetForm);
+        $("closeEditorBtn").addEventListener("click", resetForm);
+        $("refreshBtn").addEventListener("click", loadInnovations);
+        $("searchInput").addEventListener("input", renderInnovations);
+        $("yearFilter").addEventListener("change", renderInnovations);
+        $("statusFilter").addEventListener("change", renderInnovations);
+        $("coverUrl").addEventListener("input", updateCoverPreview);
+        $("innovationForm").addEventListener("submit", saveInnovation);
+
+        $("logoutBtn").addEventListener("click", async () => {
+            if (!window.confirm("Apakah kamu yakin ingin keluar?")) return;
+
+            const { error } = await supabase.auth.signOut();
+
+            if (error) {
+                notify("Gagal keluar: " + error.message, "danger");
+                return;
+            }
+
+            window.location.replace("index.html");
+        });
+
+        $("editor").hidden = true;
+
+        if (await checkAccess()) {
+            await loadInnovations();
+        }
     </script>
 </body>
 

@@ -1,102 +1,340 @@
 
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login Pengelola — SI DINO</title>
+    <meta name="theme-color" content="#071C31">
+
+    <title>Login Pengelola - SI DINO</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="/public/images/Kabupaten%20Ogan%20Komering%20Ulu-logobase.net.svg">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+        rel="stylesheet">
+
     <style>
-        * { box-sizing: border-box; }
+        :root {
+            --sidino-navy: #071C31;
+            --sidino-blue: #0d6efd;
+            --sidino-bg: #f4f6f9;
+            --sidino-border: #e5eaf0;
+            --sidino-muted: #6c757d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
             min-height: 100vh;
-            display: grid;
-            place-items: center;
-            padding: 20px;
-            font-family: Arial, sans-serif;
-            background: #f3f6f9;
-            color: #1f2937;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 16px;
+            background:
+                radial-gradient(ellipse at top left, #e4edff 0%, transparent 45%),
+                var(--sidino-bg);
+            color: var(--sidino-navy);
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .brand-logo {
+            width: 76px;
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            background: white;
+            border: 1px solid var(--sidino-border);
+            border-radius: 20px;
+            box-shadow: 0 5px 18px rgb(7 28 49 / 6%);
+        }
+
+        .brand-logo img {
+            width: 58px;
+            height: 58px;
+            object-fit: contain;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: .5px;
+            color: var(--sidino-navy);
+        }
+
+        .brand p {
+            margin: 7px 0 0;
+            color: var(--sidino-muted);
+            font-size: .95rem;
         }
 
         .login-card {
-            width: 100%;
-            max-width: 390px;
             padding: 30px;
-            background: white;
-            border-radius: 14px;
-            box-shadow: 0 8px 30px #00000012;
+            background: #fff;
+            border: 1px solid var(--sidino-border);
+            border-radius: 18px;
+            box-shadow: 0 12px 35px rgb(7 28 49 / 7%);
         }
 
-        h1 { margin-top: 0; font-size: 25px; }
-        p { color: #64748b; line-height: 1.5; }
-
-        label {
-            display: block;
-            margin: 18px 0 7px;
-            font-weight: 600;
+        .login-card h2 {
+            font-size: 1.3rem;
+            font-weight: 750;
+            margin-bottom: 8px;
         }
 
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-            font-size: 16px;
+        .login-description {
+            color: var(--sidino-muted);
+            font-size: .9rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
         }
 
-        button {
-            width: 100%;
-            margin-top: 22px;
-            padding: 13px;
+        .form-label {
+            color: var(--sidino-navy);
+            font-size: .9rem;
+            font-weight: 650;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            min-height: 47px;
+            border-color: #d7dee8;
+            border-radius: 9px;
+            font-size: .95rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--sidino-blue);
+            box-shadow: 0 0 0 .2rem rgb(13 110 253 / 12%);
+        }
+
+        .password-group {
+            position: relative;
+        }
+
+        .password-group .form-control {
+            padding-right: 48px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 7px;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             border: 0;
+            background: transparent;
+            color: #64748b;
             border-radius: 7px;
-            background: #14532d;
-            color: white;
-            font-size: 16px;
             cursor: pointer;
         }
 
-        button:disabled { opacity: .6; cursor: wait; }
+        .password-toggle:hover {
+            background: #f0f4f9;
+            color: var(--sidino-blue);
+        }
+
+        .login-button {
+            width: 100%;
+            min-height: 48px;
+            margin-top: 10px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--sidino-blue);
+            color: white;
+            font-size: .98rem;
+            font-weight: 650;
+            transition: background .2s ease;
+        }
+
+        .login-button:hover:not(:disabled) {
+            background: #0b5ed7;
+        }
+
+        .login-button:disabled {
+            opacity: .7;
+            cursor: wait;
+        }
 
         #message {
-            margin-top: 15px;
-            font-size: 14px;
-            line-height: 1.5;
+            margin-top: 17px;
+            font-size: .875rem;
+            line-height: 1.6;
             overflow-wrap: anywhere;
+        }
+
+        .login-footer {
+            margin-top: 22px;
+            text-align: center;
+            color: var(--sidino-muted);
+            font-size: .8rem;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 20px;
+            color: #536579;
+            font-size: .9rem;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: var(--sidino-blue);
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 24px 20px;
+            }
+
+            .brand h1 {
+                font-size: 1.6rem;
+            }
         }
     </style>
 </head>
+
 <body>
-    <main class="login-card">
-        <h1>SI DINO</h1>
-        <p>Masuk ke panel pengelolaan konten.</p>
 
-        <form id="login-form" hidden>
-            <label for="email">Email</label>
-            <input id="email" type="email"
-                autocomplete="username" required>
+    <main class="login-wrapper">
 
-            <label for="password">Kata sandi</label>
-            <input id="password" type="password"
-                autocomplete="current-password" required>
+        <div class="brand">
+            <div class="brand-logo">
+                <img
+                    src="/public/images/Kabupaten%20Ogan%20Komering%20Ulu-logobase.net.svg"
+                    alt="Logo Kabupaten Ogan Komering Ulu"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
 
-            <button id="login-button" type="submit">Masuk</button>
-        </form>
+                <i class="bi bi-buildings"
+                    style="display:none; font-size:2.5rem; color:#071C31;"></i>
+            </div>
 
-        <div id="message" role="status" aria-live="polite">
-            Memeriksa sesi akun...
+            <h1>SI DINO</h1>
+            <p>Sistem Data dan Inovasi OKU</p>
         </div>
+
+        <section class="login-card">
+            <h2>Login Pengelola</h2>
+            <p class="login-description">
+                Masuk menggunakan akun yang telah terdaftar
+                untuk mengelola konten SI DINO.
+            </p>
+
+            <form id="login-form" hidden>
+                <div class="mb-3">
+                    <label class="form-label" for="email">Email</label>
+                    <input
+                        id="email"
+                        class="form-control"
+                        type="email"
+                        autocomplete="username"
+                        placeholder="nama@email.com"
+                        required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" for="password">Kata sandi</label>
+
+                    <div class="password-group">
+                        <input
+                            id="password"
+                            class="form-control"
+                            type="password"
+                            autocomplete="current-password"
+                            placeholder="Masukkan kata sandi"
+                            required>
+
+                        <button
+                            class="password-toggle"
+                            id="togglePassword"
+                            type="button"
+                            aria-label="Tampilkan kata sandi"
+                            title="Tampilkan kata sandi">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="login-button" class="login-button" type="submit">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    Masuk ke Dashboard
+                </button>
+            </form>
+
+            <div id="message" role="status" aria-live="polite">
+                <span class="spinner-border spinner-border-sm me-2"
+                    aria-hidden="true"></span>
+                Memeriksa sesi akun...
+            </div>
+        </section>
+
+        <div class="text-center">
+            <a href="/" class="back-link">
+                <i class="bi bi-arrow-left"></i>
+                Kembali ke halaman utama
+            </a>
+        </div>
+
+        <footer class="login-footer">
+            SI DINO &middot; Panel Administrasi
+        </footer>
+
     </main>
 
     <script type="module">
         import { supabase } from "../js/supabase.js";
 
-        const form = document.querySelector("#login-form");
-        const button = document.querySelector("#login-button");
-        const message = document.querySelector("#message");
+        const form = document.getElementById("login-form");
+        const button = document.getElementById("login-button");
+        const message = document.getElementById("message");
+        const password = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
 
         let checking = false;
+        let submitting = false;
+
+        function showMessage(text, type = "info") {
+            const alert = document.createElement("div");
+
+            const classes = {
+                info: "alert-info",
+                success: "alert-success",
+                warning: "alert-warning",
+                danger: "alert-danger"
+            };
+
+            alert.className = `alert ${classes[type] || classes.info} py-2 mb-0`;
+            alert.textContent = text;
+
+            message.replaceChildren(alert);
+        }
 
         function showLogin(text = "Silakan masuk menggunakan akun pengelola.") {
             form.hidden = false;
@@ -104,8 +342,10 @@
         }
 
         async function validateProfile() {
-            const { data: { user }, error: authError } =
-                await supabase.auth.getUser();
+            const {
+                data: { user },
+                error: authError
+            } = await supabase.auth.getUser();
 
             if (authError) throw authError;
             if (!user) return false;
@@ -131,8 +371,10 @@
             checking = true;
 
             try {
-                const { data: { session }, error } =
-                    await supabase.auth.getSession();
+                const {
+                    data: { session },
+                    error
+                } = await supabase.auth.getSession();
 
                 if (error) throw error;
 
@@ -141,7 +383,11 @@
                     return;
                 }
 
-                message.textContent = "Memverifikasi akun pengelola...";
+                message.innerHTML = `
+                    <span class="spinner-border spinner-border-sm me-2"
+                        aria-hidden="true"></span>
+                    Memverifikasi akun pengelola...
+                `;
 
                 const allowed = await validateProfile();
 
@@ -152,46 +398,83 @@
                 }
             } catch (error) {
                 console.error("Pemeriksaan login:", error);
-                showLogin(error.message ||
-                    "Sesi belum dapat diverifikasi. Silakan coba lagi.");
+                showLogin(
+                    error.message ||
+                    "Sesi belum dapat diverifikasi. Silakan coba lagi."
+                );
             } finally {
                 checking = false;
             }
         }
 
+        togglePassword.addEventListener("click", () => {
+            const show = password.type === "password";
+
+            password.type = show ? "text" : "password";
+            togglePassword.innerHTML = show
+                ? '<i class="bi bi-eye-slash"></i>'
+                : '<i class="bi bi-eye"></i>';
+
+            togglePassword.setAttribute(
+                "aria-label",
+                show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+            );
+
+            togglePassword.title = show
+                ? "Sembunyikan kata sandi"
+                : "Tampilkan kata sandi";
+        });
+
         form.addEventListener("submit", async event => {
             event.preventDefault();
 
+            if (submitting) return;
+            submitting = true;
+
             button.disabled = true;
-            message.textContent = "Memverifikasi akun...";
+            button.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2"
+                    aria-hidden="true"></span>
+                Memverifikasi...
+            `;
 
             try {
                 const { error } = await supabase.auth.signInWithPassword({
-                    email: document.querySelector("#email").value.trim(),
-                    password: document.querySelector("#password").value
+                    email: document.getElementById("email").value.trim(),
+                    password: password.value
                 });
 
                 if (error) {
-                    showLogin("Login gagal. Periksa email dan kata sandi.");
+                    showMessage(
+                        "Login gagal. Periksa email dan kata sandi.",
+                        "danger"
+                    );
                     return;
                 }
+
+                showMessage("Login berhasil. Membuka dashboard...", "success");
 
                 const allowed = await validateProfile();
 
                 if (allowed) {
-                    message.textContent = "Login berhasil. Membuka dashboard...";
                     window.location.replace("/admin/dashboard.html");
                 }
             } catch (error) {
                 console.error("Login:", error);
-                showLogin(error.message ||
-                    "Terjadi kesalahan. Silakan coba kembali.");
+                showMessage(
+                    error.message || "Terjadi kesalahan. Silakan coba kembali.",
+                    "danger"
+                );
             } finally {
+                submitting = false;
                 button.disabled = false;
+                button.innerHTML =
+                    '<i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Dashboard';
             }
         });
 
         redirectIfAuthenticated();
     </script>
+
 </body>
 </html>

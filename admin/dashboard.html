@@ -4,155 +4,317 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard Pengelola — SI DINO</title>
+    <meta name="theme-color" content="#071C31">
+
+    <title>Dashboard Pengelola - SI DINO</title>
+
+    <link rel="icon" type="image/svg+xml" href="/public/images/Kabupaten%20Ogan%20Komering%20Ulu-logobase.net.svg">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f3f6f9;
-            color: #1f2937;
-        }
-
         body.auth-pending {
             display: none;
         }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            padding: 18px 24px;
-            background: #14532d;
-            color: white;
+        .dashboard-welcome {
+            color: var(--sidino-navy);
+            font-weight: 750;
         }
 
-        main {
-            max-width: 1100px;
-            margin: auto;
+        .dashboard-card {
+            height: 100%;
             padding: 24px;
+            background: #fff;
+            border: 1px solid #e5eaf0;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgb(7 28 49 / 4%);
+            display: flex;
+            flex-direction: column;
+            transition: transform .2s ease, box-shadow .2s ease;
         }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 16px;
+        .dashboard-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgb(7 28 49 / 8%);
         }
 
-        .card {
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            box-shadow: 0 3px 14px #0000000a;
+        .dashboard-card-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            background: #eaf2ff;
+            color: var(--sidino-blue);
+            font-size: 1.5rem;
+            margin-bottom: 18px;
         }
 
-        .card h2 {
-            margin-top: 0;
-            font-size: 19px;
+        .dashboard-card h2 {
+            color: var(--sidino-navy);
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 9px;
         }
 
-        .card p {
-            color: #64748b;
-            line-height: 1.5;
+        .dashboard-card p {
+            color: #6c757d;
+            font-size: .92rem;
+            line-height: 1.65;
+            margin-bottom: 22px;
+            flex-grow: 1;
         }
 
-        button,
-        .card a {
-            display: inline-block;
-            padding: 10px 14px;
-            border: 0;
-            border-radius: 7px;
-            cursor: pointer;
-            text-decoration: none;
+        .dashboard-card .btn {
+            align-self: flex-start;
         }
 
-        #logout {
-            background: white;
-            color: #14532d;
-        }
-
-        .card a,
-        .card button {
-            background: #14532d;
+        .welcome-panel {
+            background: linear-gradient(120deg, #071C31, #123f68);
             color: white;
+            padding: 26px;
+            border-radius: 16px;
+            margin-bottom: 24px;
         }
 
-        #status {
-            line-height: 1.5;
+        .welcome-panel h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .welcome-panel p {
+            color: rgb(255 255 255 / 80%);
+            margin-bottom: 0;
+        }
+
+        #status .alert {
             overflow-wrap: anywhere;
         }
 
-        @media (max-width: 500px) {
-            header {
-                padding: 16px;
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 575.98px) {
+            .dashboard-card {
+                padding: 20px;
             }
 
-            main {
-                padding: 16px;
+            .welcome-panel {
+                padding: 21px;
             }
         }
     </style>
 </head>
 
 <body class="auth-pending">
-    <header>
-        <strong>SI DINO · Pengelola</strong>
-        <button id="logout">Keluar</button>
-    </header>
 
-    <main>
-        <h1>Dashboard</h1>
-        <p id="welcome">Memeriksa sesi akun...</p>
-        <p id="status" role="status" aria-live="polite"></p>
+    <aside class="admin-sidebar" aria-label="Navigasi admin">
+        <div class="admin-brand">
+            <span class="admin-brand-icon">
+                <i class="bi bi-buildings"></i>
+            </span>
+            <span class="admin-brand-text">SI DINO</span>
+        </div>
 
-        <section class="grid" id="dashboard-content" hidden>
-            <article class="card">
-                <h2>Inovasi</h2>
-                <p>Kelola konten inovasi tahun 2020–2026.</p>
-                <a href="/admin/inovasi.html">Kelola inovasi</a>
-            </article>
+        <div class="admin-nav-label">Menu utama</div>
 
-            <article class="card">
-                <h2>Galeri kegiatan</h2>
-                <p>Kelola postingan foto dan video kegiatan.</p>
-                <a href="/admin/galeri.html">Kelola galeri</a>
-            </article>
+        <nav>
+            <a href="dashboard.html" class="admin-nav-link">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </a>
 
-            <article class="card">
-                <h2>Statistik</h2>
-                <p>Kelola dataset dan data grafik.</p>
-                <button type="button" data-section="statistik">
-                    Kelola statistik
-                </button>
-            </article>
+            <a href="inovasi.html" class="admin-nav-link">
+                <i class="bi bi-lightbulb"></i>
+                <span>Inovasi</span>
+            </a>
 
-            <article class="card" id="users-card" hidden>
-                <h2>Pengelolaan akun</h2>
-                <p>Khusus Owner: kelola akun Admin.</p>
-                <button type="button" data-section="users">
-                    Kelola akun
-                </button>
-            </article>
+            <a href="galeri.html" class="admin-nav-link">
+                <i class="bi bi-images"></i>
+                <span>Galeri</span>
+            </a>
+
+            <a href="statistik.html" class="admin-nav-link">
+                <i class="bi bi-bar-chart"></i>
+                <span>Statistik</span>
+            </a>
+
+            <a href="akun.html" class="admin-nav-link">
+                <i class="bi bi-people"></i>
+                <span>Kelola Akun</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <button id="logoutBtn" class="admin-logout" type="button">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Keluar</span>
+            </button>
+        </div>
+    </aside>
+
+    <div class="admin-sidebar-backdrop"></div>
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <button id="sidebarToggle" class="admin-icon-button" type="button" aria-label="Buka atau ciutkan navigasi"
+                title="Buka atau ciutkan navigasi">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+
+            <div>
+                <h1 class="admin-page-title">Dashboard</h1>
+                <p class="admin-page-description">
+                    Pusat pengelolaan konten dan informasi SI DINO.
+                </p>
+            </div>
+        </header>
+
+        <div id="status" aria-live="polite" role="status"></div>
+
+        <section id="dashboardContent" hidden>
+
+            <div class="welcome-panel">
+                <h2 id="welcomeTitle">Selamat datang di SI DINO</h2>
+                <p id="welcomeDescription">
+                    Kelola inovasi, dokumentasi kegiatan, dan statistik melalui panel administrasi.
+                </p>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h2 class="h5 dashboard-welcome mb-1">Menu Pengelolaan</h2>
+                    <p class="text-secondary small mb-0">
+                        Pilih menu untuk mengelola konten website.
+                    </p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-12 col-md-6 col-xl-4">
+                    <article class="dashboard-card">
+                        <div class="dashboard-card-icon">
+                            <i class="bi bi-lightbulb"></i>
+                        </div>
+
+                        <h2>Inovasi</h2>
+                        <p>
+                            Tambah, edit, hapus, dan atur status publikasi
+                            informasi inovasi.
+                        </p>
+
+                        <a href="/admin/inovasi.html" class="btn btn-primary">
+                            <i class="bi bi-arrow-right-circle me-1"></i>
+                            Kelola inovasi
+                        </a>
+                    </article>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-4">
+                    <article class="dashboard-card">
+                        <div class="dashboard-card-icon">
+                            <i class="bi bi-images"></i>
+                        </div>
+
+                        <h2>Galeri kegiatan</h2>
+                        <p>
+                            Kelola dokumentasi foto dan video kegiatan,
+                            termasuk tanggal dan status publikasi.
+                        </p>
+
+                        <a href="/admin/galeri.html" class="btn btn-primary">
+                            <i class="bi bi-arrow-right-circle me-1"></i>
+                            Kelola galeri
+                        </a>
+                    </article>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-4">
+                    <article class="dashboard-card">
+                        <div class="dashboard-card-icon">
+                            <i class="bi bi-bar-chart-line"></i>
+                        </div>
+
+                        <h2>Statistik</h2>
+                        <p>
+                            Kelola dataset, nilai statistik, dan informasi
+                            yang akan digunakan pada grafik website.
+                        </p>
+
+                        <a href="/admin/statistik.html" class="btn btn-primary">
+                            <i class="bi bi-arrow-right-circle me-1"></i>
+                            Kelola statistik
+                        </a>
+                    </article>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-4" id="usersCard" hidden>
+                    <article class="dashboard-card">
+                        <div class="dashboard-card-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
+
+                        <h2>Pengelolaan akun</h2>
+                        <p>
+                            Kelola akun administrator yang memiliki akses
+                            ke panel pengelolaan SI DINO.
+                        </p>
+
+                        <a href="/admin/akun.html" class="btn btn-primary">
+                            <i class="bi bi-arrow-right-circle me-1"></i>
+                            Kelola akun
+                        </a>
+                    </article>
+                </div>
+
+            </div>
+
+            <footer class="text-center text-secondary small py-4">
+                SI DINO &middot; Panel Administrasi
+            </footer>
+
         </section>
+
     </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="admin.js"></script>
 
     <script type="module">
         import { supabase } from "../js/supabase.js";
 
-        const welcome = document.querySelector("#welcome");
-        const status = document.querySelector("#status");
-        const content = document.querySelector("#dashboard-content");
+        const $ = id => document.getElementById(id);
 
         let loggingOut = false;
 
+        function showError(message) {
+            const alert = document.createElement("div");
+            alert.className = "alert alert-danger alert-dismissible fade show";
+            alert.setAttribute("role", "alert");
+
+            const text = document.createElement("span");
+            text.textContent = message;
+
+            const close = document.createElement("button");
+            close.type = "button";
+            close.className = "btn-close";
+            close.setAttribute("data-bs-dismiss", "alert");
+            close.setAttribute("aria-label", "Tutup");
+
+            alert.append(text, close);
+            $("status").replaceChildren(alert);
+        }
 
         async function initialize() {
             try {
-                // 1. Periksa sesi yang tersimpan
                 const {
                     data: { session },
                     error: sessionError
@@ -165,14 +327,10 @@
                     return;
                 }
 
-                // 2. Verifikasi pengguna
                 const {
                     data: { user },
                     error: userError
                 } = await supabase.auth.getUser();
-
-                console.log("User:", user);
-                console.log("Auth error:", userError);
 
                 if (userError) throw userError;
 
@@ -181,7 +339,6 @@
                     return;
                 }
 
-                // 3. Periksa peran pengguna
                 const {
                     data: profile,
                     error: profileError
@@ -191,9 +348,6 @@
                     .eq("id", user.id)
                     .maybeSingle();
 
-                console.log("Profile:", profile);
-                console.log("Profile error:", profileError);
-
                 if (profileError) throw profileError;
 
                 if (!profile || !["owner", "admin"].includes(profile.role)) {
@@ -202,59 +356,66 @@
                     return;
                 }
 
-                // 4. Tampilkan dashboard setelah verifikasi berhasil
-                welcome.textContent =
-                    `Selamat datang, ${profile.full_name || user.email}. Peran: ${profile.role}.`;
+                const displayName =
+                    profile.full_name?.trim() || user.email || "Pengelola";
 
-                document.querySelector("#users-card").hidden =
-                    profile.role !== "owner";
+                $("welcomeTitle").textContent =
+                    `Selamat datang, ${displayName}!`;
 
-                content.hidden = false;
-                status.textContent = "";
+                $("welcomeDescription").textContent =
+                    `Anda masuk sebagai ${profile.role === "owner" ? "Owner" : "Admin"}. Pilih menu untuk mulai mengelola SI DINO.`;
 
-                // Tampilkan halaman hanya setelah autentikasi berhasil
+                $("usersCard").hidden = profile.role !== "owner";
+
+                $("dashboardContent").hidden = false;
                 document.body.classList.remove("auth-pending");
 
             } catch (error) {
                 console.error("Dashboard:", error);
 
-                welcome.textContent = "Dashboard belum dapat dimuat.";
-                status.textContent =
-                    "Gagal memverifikasi sesi atau profil. Periksa koneksi dan muat ulang halaman.";
+                $("dashboardContent").hidden = true;
+                document.body.classList.remove("auth-pending");
+
+                showError(
+                    "Dashboard gagal dimuat. Periksa koneksi dan konfigurasi Supabase, lalu muat ulang halaman."
+                );
             }
         }
 
-        document.querySelector("#logout").addEventListener("click", async () => {
+        $("logoutBtn").addEventListener("click", async () => {
             if (loggingOut) return;
+
+            if (!window.confirm("Apakah kamu yakin ingin keluar?")) return;
+
             loggingOut = true;
 
-            const button = document.querySelector("#logout");
+            const button = $("logoutBtn");
             button.disabled = true;
-            button.textContent = "Keluar...";
+            button.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-2"></span>Keluar...';
 
             try {
                 const { error } = await supabase.auth.signOut();
+
                 if (error) throw error;
 
                 window.location.replace("/admin/");
             } catch (error) {
                 console.error("Logout:", error);
-                status.textContent = "Gagal keluar: " + error.message;
+
+                showError("Gagal keluar: " + error.message);
+
                 button.disabled = false;
-                button.textContent = "Keluar";
+                button.innerHTML =
+                    '<i class="bi bi-box-arrow-right"></i><span>Keluar</span>';
+
                 loggingOut = false;
             }
         });
 
-        document.querySelectorAll("[data-section]").forEach(button => {
-            button.addEventListener("click", () => {
-                status.textContent =
-                    `Modul ${button.dataset.section} belum tersedia.`;
-            });
-        });
-
         initialize();
     </script>
+
 </body>
 
 </html>
