@@ -162,9 +162,14 @@
         img.style.maxHeight = "none";
 
         const zoomed = viewerState.zoom > 1;
+        // Keep the image centered in the viewer. When it becomes larger than
+        // the viewport, start at its center so users can scroll in every direction.
         holder.style.alignItems = zoomed ? "flex-start" : "center";
         holder.style.justifyContent = zoomed ? "flex-start" : "center";
-        if (!zoomed) {
+        if (zoomed) {
+            holder.scrollLeft = Math.max(0, (displayWidth - holder.clientWidth) / 2);
+            holder.scrollTop = Math.max(0, (displayHeight - holder.clientHeight) / 2);
+        } else {
             holder.scrollTop = 0;
             holder.scrollLeft = 0;
         }
@@ -319,3 +324,6 @@
     window.setInterval(() => loadGallery({ silent: true }), 15000);
 
 })();
+
+
+
