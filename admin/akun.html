@@ -1,129 +1,356 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#071C31">
     <title>Kelola Akun - SI DINO</title>
-
     <link rel="icon" type="image/svg+xml" href="/public/images/Kabupaten%20Ogan%20Komering%20Ulu-logobase.net.svg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="admin.css">
-
     <style>
-        body.auth-pending {
-            display: none;
+        body.auth-pending { display: none; }
+        [hidden] { display: none !important; }
+        .account-welcome {
+            padding: 25px 28px;
+            border-radius: 16px;
+            color: #fff;
+            background: linear-gradient(120deg, #071C31, #123f68);
+            margin-bottom: 24px;
+        }
+        .account-welcome h2 { font-size: 1.3rem; font-weight: 750; margin-bottom: 7px; }
+        .account-welcome p { color: rgb(255 255 255 / 78%); margin: 0; }
+        .account-stat {
+            height: 100%; padding: 19px 21px; border: 1px solid #e5eaf0;
+            border-radius: 14px; background: #fff; box-shadow: 0 4px 18px rgb(7 28 49 / 4%);
+        }
+        .account-stat-label { color: #6c757d; font-size: .84rem; }
+        .account-stat-value { color: #071C31; font-size: 1.7rem; font-weight: 750; margin-top: 5px; }
+        .account-stat-icon {
+            width: 42px; height: 42px; display: grid; place-items: center;
+            border-radius: 12px; background: #eaf2ff; color: #245b91; font-size: 1.2rem;
+        }
+        .account-panel {
+            border: 1px solid #e5eaf0; border-radius: 16px; background: #fff;
+            box-shadow: 0 4px 18px rgb(7 28 49 / 4%); overflow: hidden;
+        }
+        .account-panel-header { padding: 20px 22px; border-bottom: 1px solid #edf0f4; }
+        .account-panel-header h2 { color: #071C31; font-size: 1.05rem; font-weight: 750; margin: 0 0 4px; }
+        .account-panel-body { padding: 20px 22px; }
+        .account-table th { color: #64748b; font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+        .account-table td { vertical-align: middle; }
+        .account-avatar {
+            width: 40px; height: 40px; display: grid; place-items: center; flex: 0 0 40px;
+            border-radius: 12px; background: #eaf2ff; color: #245b91; font-weight: 750;
+        }
+        .role-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; }
+        .role-owner { color: #79520b; background: #fff2cc; }
+        .role-admin { color: #155b91; background: #e4f1ff; }
+        .account-id { color: #8491a2; font-size: .75rem; }
+        #notice .alert { overflow-wrap: anywhere; }
+        @media (max-width: 575.98px) {
+            .account-welcome { padding: 21px; }
+            .account-panel-header, .account-panel-body { padding: 17px; }
+            .account-stat { padding: 16px; }
         }
     </style>
 </head>
-
 <body class="auth-pending">
-
     <aside class="admin-sidebar" aria-label="Navigasi admin">
         <div class="admin-brand">
             <span class="admin-brand-icon"><i class="bi bi-buildings"></i></span>
             <span class="admin-brand-text">SI DINO</span>
         </div>
-
         <div class="admin-nav-label">Menu utama</div>
         <nav>
-            <a href="dashboard.html" class="admin-nav-link">
-                <i class="bi bi-grid"></i><span>Dashboard</span>
-            </a>
-            <a href="inovasi.html" class="admin-nav-link">
-                <i class="bi bi-lightbulb"></i><span>Inovasi</span>
-            </a>
-            <a href="galeri.html" class="admin-nav-link">
-                <i class="bi bi-images"></i><span>Galeri</span>
-            </a>
-            <a href="statistik.html" class="admin-nav-link">
-                <i class="bi bi-bar-chart"></i><span>Statistik</span>
-            </a>
-            <a href="akun.html" class="admin-nav-link">
-                <i class="bi bi-people"></i><span>Kelola Akun</span>
-            </a>
+            <a href="dashboard.html" class="admin-nav-link"><i class="bi bi-grid"></i><span>Dashboard</span></a>
+            <a href="inovasi.html" class="admin-nav-link"><i class="bi bi-lightbulb"></i><span>Inovasi</span></a>
+            <a href="galeri.html" class="admin-nav-link"><i class="bi bi-images"></i><span>Galeri</span></a>
+            <a href="statistik.html" class="admin-nav-link"><i class="bi bi-bar-chart"></i><span>Statistik</span></a>
+            <a href="akun.html" class="admin-nav-link active"><i class="bi bi-people"></i><span>Kelola Akun</span></a>
         </nav>
-
         <div class="admin-sidebar-footer">
-            <button id="logoutBtn" class="admin-logout" type="button">
-                <i class="bi bi-box-arrow-right"></i><span>Keluar</span>
-            </button>
+            <button id="logoutBtn" class="admin-logout" type="button"><i class="bi bi-box-arrow-right"></i><span>Keluar</span></button>
         </div>
     </aside>
-
     <div class="admin-sidebar-backdrop"></div>
 
     <main class="admin-main">
         <header class="admin-topbar">
-            <button id="sidebarToggle" class="admin-icon-button" type="button" aria-label="Buka atau ciutkan navigasi"
-                title="Buka atau ciutkan navigasi">
+            <button id="sidebarToggle" class="admin-icon-button" type="button" aria-label="Buka atau ciutkan navigasi" title="Buka atau ciutkan navigasi">
                 <i class="bi bi-list fs-4"></i>
             </button>
             <div>
                 <h1 class="admin-page-title">Kelola Akun</h1>
-                <p class="admin-page-description">Navigasi pengelolaan akun SI DINO.</p>
+                <p class="admin-page-description">Atur informasi dan hak akses pengelola SI DINO.</p>
             </div>
         </header>
 
-        <div id="notice" aria-live="polite"></div>
-        <section id="pageContent" class="panel" hidden>
-            <h2 class="h5 mb-2">Pengelolaan Akun</h2>
-            <p class="text-secondary mb-0">Halaman ini belum memiliki fitur pengelolaan.</p>
+        <div id="notice" aria-live="polite" role="status"></div>
+
+        <section id="pageContent" hidden>
+            <div class="account-welcome">
+                <h2>Pengelolaan akun pengelola</h2>
+                <p>Kelola nama dan peran akun yang memiliki akses ke panel administrasi SI DINO.</p>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <article class="account-stat d-flex align-items-center justify-content-between gap-3">
+                        <div><div class="account-stat-label">Total akun</div><div class="account-stat-value" id="totalAccounts">—</div></div>
+                        <span class="account-stat-icon"><i class="bi bi-people"></i></span>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <article class="account-stat d-flex align-items-center justify-content-between gap-3">
+                        <div><div class="account-stat-label">Owner</div><div class="account-stat-value" id="ownerCount">—</div></div>
+                        <span class="account-stat-icon"><i class="bi bi-shield-lock"></i></span>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <article class="account-stat d-flex align-items-center justify-content-between gap-3">
+                        <div><div class="account-stat-label">Administrator</div><div class="account-stat-value" id="adminCount">—</div></div>
+                        <span class="account-stat-icon"><i class="bi bi-person-badge"></i></span>
+                    </article>
+                </div>
+            </div>
+
+            <section class="account-panel">
+                <div class="account-panel-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <h2>Daftar akun</h2>
+                        <p class="text-secondary small mb-0">Akun yang terdaftar pada tabel profil pengelola.</p>
+                    </div>
+                    <button id="refreshBtn" class="btn btn-outline-primary btn-sm" type="button">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Muat ulang
+                    </button>
+                </div>
+                <div class="account-panel-body">
+                    <div class="row g-2 mb-3">
+                        <div class="col-12 col-md-6 col-lg-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input id="searchInput" class="form-control" type="search" placeholder="Cari nama atau ID akun..." autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table account-table align-middle mb-0">
+                            <thead><tr><th>Pengelola</th><th>ID akun</th><th>Peran</th><th class="text-end">Aksi</th></tr></thead>
+                            <tbody id="accountList">
+                                <tr><td colspan="4" class="text-center text-secondary py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat akun...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="small text-secondary mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>Email dan penghapusan akun autentikasi tidak ditampilkan di sini karena Supabase Auth tidak dapat dikelola dengan aman langsung dari browser.</p>
+                </div>
+            </section>
+            <footer class="text-center text-secondary small py-4">SI DINO &middot; Panel Administrasi</footer>
         </section>
     </main>
+
+    <div class="modal fade" id="editAccountModal" tabindex="-1" aria-labelledby="editAccountTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="editAccountForm">
+                <div class="modal-header">
+                    <div><h2 class="modal-title fs-5" id="editAccountTitle">Edit akun</h2><p class="small text-secondary mb-0">Perbarui informasi profil pengelola.</p></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editAccountId">
+                    <div class="mb-3">
+                        <label for="editFullName" class="form-label fw-semibold">Nama lengkap</label>
+                        <input id="editFullName" class="form-control" type="text" maxlength="120" required>
+                    </div>
+                    <div class="mb-2">
+                        <label for="editRole" class="form-label fw-semibold">Peran akun</label>
+                        <select id="editRole" class="form-select" required>
+                            <option value="admin">Administrator</option>
+                            <option value="owner">Owner</option>
+                        </select>
+                        <div class="form-text">Akun Owner yang sudah ada dilindungi agar hak akses utama tidak hilang secara tidak sengaja. Admin dapat dinaikkan menjadi Owner.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button id="saveAccountBtn" type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Simpan perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="admin.js"></script>
     <script type="module">
         import { supabase } from "../js/supabase.js";
 
+        const $ = id => document.getElementById(id);
+        let accounts = [];
+        let currentUserId = null;
+        let saving = false;
+        const editModal = new bootstrap.Modal($("editAccountModal"));
+
+        function notify(message, type = "info") {
+            const alert = document.createElement("div");
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.setAttribute("role", "alert");
+            const text = document.createElement("span");
+            text.textContent = message;
+            const close = document.createElement("button");
+            close.type = "button";
+            close.className = "btn-close";
+            close.setAttribute("data-bs-dismiss", "alert");
+            close.setAttribute("aria-label", "Tutup");
+            alert.append(text, close);
+            $("notice").replaceChildren(alert);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function escapeHTML(value = "") {
+            return String(value).replace(/[&<>"']/g, char => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            })[char]);
+        }
+
+        function renderAccounts() {
+            const query = $("searchInput").value.trim().toLowerCase();
+            const filtered = accounts.filter(account =>
+                (account.full_name || "").toLowerCase().includes(query) ||
+                account.id.toLowerCase().includes(query)
+            );
+
+            $("totalAccounts").textContent = accounts.length;
+            $("ownerCount").textContent = accounts.filter(a => a.role === "owner").length;
+            $("adminCount").textContent = accounts.filter(a => a.role === "admin").length;
+
+            if (!filtered.length) {
+                $("accountList").innerHTML = `<tr><td colspan="4" class="text-center text-secondary py-5"><i class="bi bi-person-x fs-3 d-block mb-2"></i>${accounts.length ? "Akun tidak ditemukan." : "Belum ada akun pengelola."}</td></tr>`;
+                return;
+            }
+
+            $("accountList").innerHTML = filtered.map(account => {
+                const name = account.full_name?.trim() || "Tanpa nama";
+                const initials = name.split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase();
+                const isOwner = account.role === "owner";
+                return `<tr>
+                    <td><div class="d-flex align-items-center gap-3"><span class="account-avatar">${escapeHTML(initials || "U")}</span><div><div class="fw-semibold">${escapeHTML(name)}</div><div class="small text-secondary">${isOwner ? "Pemilik sistem" : "Pengelola konten"}</div></div></div></td>
+                    <td><span class="account-id" title="${escapeHTML(account.id)}">${escapeHTML(account.id.slice(0, 8))}…</span></td>
+                    <td><span class="role-pill ${isOwner ? "role-owner" : "role-admin"}"><i class="bi ${isOwner ? "bi-shield-lock-fill" : "bi-person-badge-fill"}"></i>${isOwner ? "Owner" : "Admin"}</span></td>
+                    <td class="text-end">${isOwner ? '<span class="small text-secondary">Dilindungi</span>' : `<button type="button" class="btn btn-sm btn-outline-primary edit-account-btn" data-id="${escapeHTML(account.id)}"><i class="bi bi-pencil-square me-1"></i>Edit</button>`}</td>
+                </tr>`;
+            }).join("");
+
+            document.querySelectorAll(".edit-account-btn").forEach(button => {
+                button.addEventListener("click", () => openEditor(button.dataset.id));
+            });
+        }
+
+        async function loadAccounts() {
+            $("accountList").innerHTML = `<tr><td colspan="4" class="text-center text-secondary py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat akun...</td></tr>`;
+            const { data, error } = await supabase
+                .from("profiles")
+                .select("id, full_name, role")
+                .order("full_name", { ascending: true });
+
+            if (error) throw error;
+            accounts = data || [];
+            renderAccounts();
+        }
+
+        function openEditor(id) {
+            const account = accounts.find(item => item.id === id);
+            if (!account || account.role === "owner") return;
+            $("editAccountId").value = account.id;
+            $("editFullName").value = account.full_name || "";
+            $("editRole").value = account.role === "admin" ? "admin" : "admin";
+            editModal.show();
+        }
+
         async function initialize() {
             try {
                 const { data: { user }, error } = await supabase.auth.getUser();
                 if (error) throw error;
-
                 if (!user) {
                     window.location.replace("/admin/");
                     return;
                 }
-
+                currentUserId = user.id;
                 const { data: profile, error: profileError } = await supabase
-                    .from("profiles")
-                    .select("role")
-                    .eq("id", user.id)
-                    .maybeSingle();
-
+                    .from("profiles").select("role").eq("id", user.id).maybeSingle();
                 if (profileError) throw profileError;
-
                 if (!profile || profile.role !== "owner") {
                     document.body.classList.remove("auth-pending");
-                    document.getElementById("notice").innerHTML =
-                        '<div class="alert alert-warning">Halaman Kelola Akun hanya dapat diakses oleh Owner.</div>';
+                    notify("Halaman Kelola Akun hanya dapat diakses oleh Owner.", "warning");
                     return;
                 }
-
-                document.getElementById("pageContent").hidden = false;
+                $("pageContent").hidden = false;
                 document.body.classList.remove("auth-pending");
+                await loadAccounts();
             } catch (error) {
-                console.error("Pemeriksaan akses:", error);
-                window.location.replace("/admin/");
+                console.error("Kelola akun:", error);
+                document.body.classList.remove("auth-pending");
+                notify("Data akun gagal dimuat. Pastikan kebijakan RLS tabel profiles mengizinkan Owner membaca profil seluruh pengelola.", "danger");
+                $("accountList").innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">Gagal memuat data akun.</td></tr>`;
             }
         }
 
-        document.getElementById("logoutBtn").addEventListener("click", async () => {
-            if (!confirm("Apakah kamu yakin ingin keluar?")) return;
-            const { error } = await supabase.auth.signOut();
-            if (error) {
-                alert("Gagal keluar: " + error.message);
+        $("editAccountForm").addEventListener("submit", async event => {
+            event.preventDefault();
+            if (saving) return;
+            const id = $("editAccountId").value;
+            const account = accounts.find(item => item.id === id);
+            if (!account || account.role === "owner" || id === currentUserId) {
+                notify("Akun ini tidak dapat diubah dari halaman ini.", "warning");
+                editModal.hide();
                 return;
             }
+
+            const fullName = $("editFullName").value.trim();
+            const role = $("editRole").value;
+            if (!fullName) {
+                $("editFullName").focus();
+                return;
+            }
+
+            saving = true;
+            $("saveAccountBtn").disabled = true;
+            $("saveAccountBtn").innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...`;
+            try {
+                const { error } = await supabase
+                    .from("profiles")
+                    .update({ full_name: fullName, role })
+                    .eq("id", id);
+                if (error) throw error;
+                editModal.hide();
+                notify("Informasi akun berhasil diperbarui.", "success");
+                await loadAccounts();
+            } catch (error) {
+                console.error("Simpan akun:", error);
+                notify("Perubahan gagal disimpan. Periksa kebijakan RLS UPDATE pada tabel profiles. " + error.message, "danger");
+            } finally {
+                saving = false;
+                $("saveAccountBtn").disabled = false;
+                $("saveAccountBtn").innerHTML = `<i class="bi bi-check2 me-1"></i>Simpan perubahan`;
+            }
+        });
+
+        $("searchInput").addEventListener("input", renderAccounts);
+        $("refreshBtn").addEventListener("click", async () => {
+            $("refreshBtn").disabled = true;
+            try { await loadAccounts(); }
+            catch (error) { notify("Gagal memuat ulang akun: " + error.message, "danger"); }
+            finally { $("refreshBtn").disabled = false; }
+        });
+
+        $("logoutBtn").addEventListener("click", async () => {
+            if (!confirm("Apakah kamu yakin ingin keluar?")) return;
+            const { error } = await supabase.auth.signOut();
+            if (error) { notify("Gagal keluar: " + error.message, "danger"); return; }
             window.location.replace("/admin/");
         });
 
         initialize();
     </script>
 </body>
-
 </html>
