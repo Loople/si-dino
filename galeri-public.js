@@ -45,8 +45,8 @@
             .gallery-media[hidden] { display:none!important; }
             .gallery-collage.count-1 .gallery-media:first-child,.gallery-collage.count-2 .gallery-media:first-child { grid-row:auto; }
             .gallery-collage.count-2 .gallery-media:nth-child(2) { display:block; }
-            .gallery-media img,.gallery-media video { display:block; width:100%; height:100%; object-fit:cover; transition:transform .35s ease; }
-            .gallery-media:hover img { transform:scale(1.045); }
+            .gallery-media img,.gallery-media video { display:block; width:100%; height:100%; object-fit:contain; background:#111827; transition:transform .25s ease; }
+            .gallery-media:hover img { transform:scale(1.015); }
             .gallery-media.is-video::after { content:'▶'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:grid; place-items:center; width:48px; height:48px; border-radius:50%; color:#fff; background:rgba(15,35,65,.72); font-size:18px; pointer-events:none; }
             .gallery-more { position:absolute; inset:0; display:grid; place-items:center; color:#fff; background:rgba(13,31,58,.62); font-size:25px; font-weight:700; }
             .gallery-event-body { padding:22px 24px 24px; }
@@ -54,12 +54,19 @@
             .gallery-event-title { margin:0 0 10px; color:#17366d; font-size:20px; font-weight:700; line-height:1.35; }
             .gallery-event-description { margin:0 0 17px; color:#596579; font-size:14px; line-height:1.7; white-space:pre-line; }
             .gallery-event-meta { display:flex; align-items:center; gap:7px; color:#64748b; font-size:12px; font-weight:600; }
-            .gallery-viewer { position:fixed; z-index:2000; inset:0; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(5,13,28,.92); }
+            .gallery-viewer { position:fixed; z-index:2000; inset:0; display:none; align-items:flex-start; justify-content:center; padding:64px 76px 76px; overflow-y:auto; overscroll-behavior:contain; background:rgba(5,13,28,.96); }
             .gallery-viewer.open { display:flex; }
-            .gallery-viewer-content { position:relative; display:flex; align-items:center; justify-content:center; width:min(1100px,100%); height:min(82vh,800px); }
-            .gallery-viewer-content img,.gallery-viewer-content video { max-width:100%; max-height:100%; object-fit:contain; }
-            .gallery-viewer-close { position:absolute; top:-42px; right:0; width:38px; height:38px; border:0; border-radius:50%; color:#fff; background:rgba(255,255,255,.16); font-size:25px; cursor:pointer; }
-            .gallery-viewer-caption { position:absolute; bottom:-35px; left:0; right:0; color:#fff; text-align:center; font-size:14px; }
+            .gallery-viewer-content { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; width:min(1100px,100%); min-height:100%; gap:16px; }
+            .gallery-viewer-media { display:flex; align-items:flex-start; justify-content:center; width:100%; min-height:0; overflow:auto; }
+            .gallery-viewer-media img { display:block; width:auto; height:auto; max-width:100%; max-height:none; object-fit:contain; transform-origin:top center; }
+            .gallery-viewer-media video { display:block; width:auto; height:auto; max-width:100%; max-height:calc(100vh - 150px); }
+            .gallery-viewer-close { position:fixed; z-index:5; top:16px; right:18px; width:42px; height:42px; border:0; border-radius:50%; color:#fff; background:rgba(255,255,255,.16); font-size:27px; cursor:pointer; }
+            .gallery-viewer-caption { color:#fff; text-align:center; font-size:14px; padding:0 12px 18px; }
+            .gallery-viewer-nav { position:fixed; z-index:5; top:50%; transform:translateY(-50%); width:46px; height:46px; border:1px solid rgba(255,255,255,.3); border-radius:50%; color:#fff; background:rgba(255,255,255,.16); font-size:30px; line-height:1; cursor:pointer; }
+            .gallery-viewer-nav.prev { left:16px; } .gallery-viewer-nav.next { right:16px; }
+            .gallery-viewer-tools { position:fixed; z-index:5; top:17px; left:50%; transform:translateX(-50%); display:flex; gap:7px; }
+            .gallery-viewer-tools button { min-width:40px; height:38px; padding:0 10px; border:1px solid rgba(255,255,255,.25); border-radius:20px; color:#fff; background:rgba(255,255,255,.14); font-size:17px; cursor:pointer; }
+            .gallery-viewer-count { color:#dbeafe; font-size:13px; }
             @media(max-width:767px) {
                 #galeriDetails { grid-template-columns:1fr; gap:20px; }
                 .gallery-collage { grid-template-rows:165px 105px; }
@@ -68,11 +75,18 @@
                 .gallery-collage.count-3 { grid-template-rows:175px 100px; }
                 .gallery-event-body { padding:19px; }
                 .gallery-event-title { font-size:18px; }
-                .gallery-viewer { padding:14px; }
+                .gallery-viewer { padding:66px 54px 28px; }
+                .gallery-viewer-nav { width:38px; height:38px; font-size:25px; }
+                .gallery-viewer-nav.prev { left:7px; } .gallery-viewer-nav.next { right:7px; }
+                .gallery-viewer-tools { top:18px; left:12px; transform:none; }
+                .gallery-viewer-tools button { min-width:34px; height:34px; padding:0 8px; }
+                .gallery-viewer-close { top:14px; right:12px; width:36px; height:36px; }
             }
         `;
         document.head.appendChild(style);
     }
+
+    let viewerState = { items: [], index: 0, title: "", zoom: 1 };
 
     function ensureViewer() {
         let viewer = document.getElementById("galleryViewer");
@@ -84,24 +98,62 @@
         viewer.setAttribute("aria-modal", "true");
         viewer.setAttribute("aria-label", "Pratinjau dokumentasi");
         viewer.innerHTML = `
+            <button class="gallery-viewer-close" type="button" aria-label="Tutup">×</button>
+            <div class="gallery-viewer-tools">
+                <button type="button" data-zoom="out" aria-label="Perkecil">−</button>
+                <button type="button" data-zoom="reset" aria-label="Atur ulang zoom">100%</button>
+                <button type="button" data-zoom="in" aria-label="Perbesar">+</button>
+            </div>
+            <button class="gallery-viewer-nav prev" type="button" aria-label="Dokumentasi sebelumnya">‹</button>
             <div class="gallery-viewer-content">
-                <button class="gallery-viewer-close" type="button" aria-label="Tutup">×</button>
                 <div class="gallery-viewer-media"></div>
                 <div class="gallery-viewer-caption"></div>
-            </div>`;
+            </div>
+            <button class="gallery-viewer-nav next" type="button" aria-label="Dokumentasi berikutnya">›</button>`;
         document.body.appendChild(viewer);
+
         const close = () => {
             viewer.classList.remove("open");
             viewer.querySelector(".gallery-viewer-media").replaceChildren();
+            viewerState = { items: [], index: 0, title: "", zoom: 1 };
         };
         viewer.querySelector(".gallery-viewer-close").addEventListener("click", close);
         viewer.addEventListener("click", event => { if (event.target === viewer) close(); });
-        document.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
+        viewer.querySelector(".gallery-viewer-nav.prev").addEventListener("click", () => showViewerItem(viewerState.index - 1));
+        viewer.querySelector(".gallery-viewer-nav.next").addEventListener("click", () => showViewerItem(viewerState.index + 1));
+        viewer.querySelectorAll("[data-zoom]").forEach(button => button.addEventListener("click", () => {
+            const action = button.dataset.zoom;
+            if (action === "in") viewerState.zoom = Math.min(4, viewerState.zoom + 0.25);
+            else if (action === "out") viewerState.zoom = Math.max(1, viewerState.zoom - 0.25);
+            else viewerState.zoom = 1;
+            applyViewerZoom();
+        }));
+        document.addEventListener("keydown", event => {
+            if (!viewer.classList.contains("open")) return;
+            if (event.key === "Escape") close();
+            if (event.key === "ArrowLeft") showViewerItem(viewerState.index - 1);
+            if (event.key === "ArrowRight") showViewerItem(viewerState.index + 1);
+            if (event.key === "+" || event.key === "=") { viewerState.zoom = Math.min(4, viewerState.zoom + .25); applyViewerZoom(); }
+            if (event.key === "-") { viewerState.zoom = Math.max(1, viewerState.zoom - .25); applyViewerZoom(); }
+        });
         return viewer;
     }
 
-    function openMedia(media, title) {
+    function applyViewerZoom() {
+        const viewer = document.getElementById("galleryViewer");
+        if (!viewer) return;
+        const img = viewer.querySelector(".gallery-viewer-media img");
+        if (img) img.style.width = `${viewerState.zoom * 100}%`;
+        const reset = viewer.querySelector('[data-zoom="reset"]');
+        if (reset) reset.textContent = `${Math.round(viewerState.zoom * 100)}%`;
+    }
+
+    function showViewerItem(nextIndex) {
         const viewer = ensureViewer();
+        if (!viewerState.items.length) return;
+        viewerState.index = (nextIndex + viewerState.items.length) % viewerState.items.length;
+        viewerState.zoom = 1;
+        const media = viewerState.items[viewerState.index];
         const holder = viewer.querySelector(".gallery-viewer-media");
         holder.replaceChildren();
         let element;
@@ -112,11 +164,22 @@
             element.playsInline = true;
         } else {
             element = document.createElement("img");
-            element.alt = media.caption || title || "Dokumentasi kegiatan";
+            element.alt = media.caption || viewerState.title || "Dokumentasi kegiatan";
         }
         element.src = media.signed_url;
         holder.appendChild(element);
-        viewer.querySelector(".gallery-viewer-caption").textContent = media.caption || title || "";
+        viewer.querySelector(".gallery-viewer-caption").textContent = media.caption || viewerState.title || "";
+        viewer.querySelector(".gallery-viewer-nav.prev").hidden = viewerState.items.length < 2;
+        viewer.querySelector(".gallery-viewer-nav.next").hidden = viewerState.items.length < 2;
+        viewer.querySelectorAll("[data-zoom]").forEach(button => button.hidden = media.media_type === "video");
+        applyViewerZoom();
+        viewer.scrollTop = 0;
+    }
+
+    function openMedia(mediaItems, index, title) {
+        const viewer = ensureViewer();
+        viewerState = { items: mediaItems, index, title: title || "", zoom: 1 };
+        showViewerItem(index);
         viewer.classList.add("open");
     }
 
@@ -157,8 +220,7 @@
             if (counter) counter.textContent = `${current + 1} / ${mediaButtons.length}`;
         };
         mediaButtons.forEach((button, i) => button.addEventListener("click", () => {
-            const item = media[i];
-            if (item) openMedia(item, post.title);
+            if (media[i]) openMedia(media, i, post.title);
         }));
         const prev = card.querySelector(".gallery-carousel-arrow.prev");
         const next = card.querySelector(".gallery-carousel-arrow.next");
