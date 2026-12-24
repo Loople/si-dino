@@ -237,7 +237,7 @@
                     <td><div class="d-flex align-items-center gap-3"><span class="account-avatar">${escapeHTML(initials || "U")}</span><div><div class="fw-semibold">${escapeHTML(name)}</div><div class="small text-secondary">${isOwner ? "Pemilik sistem" : "Pengelola konten"}</div></div></div></td>
                     <td><span class="account-id" title="${escapeHTML(account.id)}">${escapeHTML(account.id.slice(0, 8))}…</span></td>
                     <td><span class="role-pill ${isOwner ? "role-owner" : "role-admin"}"><i class="bi ${isOwner ? "bi-shield-lock-fill" : "bi-person-badge-fill"}"></i>${isOwner ? "Owner" : "Admin"}</span></td>
-                    <td class="text-end">${isOwner ? '<span class="small text-secondary">Dilindungi</span>' : `<button type="button" class="btn btn-sm btn-outline-primary edit-account-btn" data-id="${escapeHTML(account.id)}"><i class="bi bi-pencil-square me-1"></i>Edit</button>`}</td>
+                    <td class="text-end">${isOwner && account.id !== currentUserId ? '<span class="small text-secondary">Dilindungi</span>' : `<button type="button" class="btn btn-sm btn-outline-primary edit-account-btn" data-id="${escapeHTML(account.id)}"><i class="bi bi-pencil-square me-1"></i>Edit</button>`}</td>
                 </tr>`;
             }).join("");
 
@@ -260,10 +260,14 @@
 
         function openEditor(id) {
             const account = accounts.find(item => item.id === id);
-            if (!account || account.role === "owner") return;
+            if (!account || (account.role === "owner" && account.id !== currentUserId)) return;
             $("editAccountId").value = account.id;
             $("editFullName").value = account.full_name || "";
-            $("editRole").value = account.role === "admin" ? "admin" : "admin";
+            const isOwnOwnerAccount = account.role === "owner" && account.id === currentUserId;
+            $("editRole").value = isOwnOwnerAccount ? "owner" : "admin";
+            $("editRole").disabled = isOwnOwnerAccount;
+            $("editRole").closest(".mb-2").hidden = isOwnOwnerAccount;
+            $("editAccountTitle").textContent = isOwnOwnerAccount ? "Edit profil Owner" : "Edit akun";
             editModal.show();
         }
 
@@ -300,14 +304,15 @@
             if (saving) return;
             const id = $("editAccountId").value;
             const account = accounts.find(item => item.id === id);
-            if (!account || account.role === "owner" || id === currentUserId) {
+            const isOwnOwnerAccount = !!account && account.role === "owner" && id === currentUserId;
+            if (!account || (account.role === "owner" && !isOwnOwnerAccount) || (id === currentUserId && !isOwnOwnerAccount)) {
                 notify("Akun ini tidak dapat diubah dari halaman ini.", "warning");
                 editModal.hide();
                 return;
             }
 
             const fullName = $("editFullName").value.trim();
-            const role = $("editRole").value;
+            const role = isOwnOwnerAccount ? "owner" : $("editRole").value;
             if (!fullName) {
                 $("editFullName").focus();
                 return;
@@ -317,9 +322,12 @@
             $("saveAccountBtn").disabled = true;
             $("saveAccountBtn").innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...`;
             try {
+                const updates = isOwnOwnerAccount
+                    ? { full_name: fullName }
+                    : { full_name: fullName, role };
                 const { error } = await supabase
                     .from("profiles")
-                    .update({ full_name: fullName, role })
+                    .update(updates)
                     .eq("id", id);
                 if (error) throw error;
                 editModal.hide();
